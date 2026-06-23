@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YOUITMS - 配置中心</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#1976D2;
+  --primary-dark:#1565C0;
+  --primary-light:#E3F2FD;
+  --sidebar-bg:#FFFFFF;
+  --sidebar-active:#E3F2FD;
+  --sidebar-text:#333;
+  --border:#E0E0E0;
+  --text-primary:#212121;
+  --text-secondary:#757575;
+  --danger:#F44336;
+  --success:#4CAF50;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#F5F6FA;color:var(--text-primary);font-size:13px}
+
+.topbar{height:48px;background:var(--primary);display:flex;align-items:center;padding:0 20px;color:#fff;position:fixed;top:0;left:0;right:0;z-index:1000}
+.topbar-logo{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;letter-spacing:1px;margin-right:40px}
+.topbar-logo svg{width:22px;height:22px}
+.topbar-nav{display:flex;align-items:center;gap:4px;flex:1}
+.topbar-nav a{color:rgba(255,255,255,0.85);text-decoration:none;padding:8px 16px;border-radius:4px;font-size:13px;display:flex;align-items:center;gap:5px;transition:all .15s}
+.topbar-nav a:hover,.topbar-nav a.active{background:rgba(255,255,255,0.15);color:#fff}
+.topbar-nav a svg{width:16px;height:16px;opacity:.9}
+.topbar-right{display:flex;align-items:center;gap:16px;margin-left:auto}
+.topbar-icon{cursor:pointer;opacity:.85;transition:opacity .15s}
+.topbar-icon:hover{opacity:1}
+.topbar-user{font-size:12px;cursor:pointer}
+
+.sidebar{position:fixed;top:48px;left:0;bottom:0;width:200px;background:var(--sidebar-bg);border-right:1px solid var(--border);z-index:999;overflow-y:auto}
+.sidebar-item{padding:10px 16px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--sidebar-text);font-size:13px;transition:all .12s;border-left:3px solid transparent}
+.sidebar-item:hover{background:#F5F5F5}
+.sidebar-item.active{color:var(--primary);background:var(--sidebar-active);border-left-color:var(--primary)}
+.sidebar-item svg{width:17px;height:17px;flex-shrink:0}
+.sidebar-group-title{padding:10px 16px;font-size:12px;color:var(--text-secondary);font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.sidebar-group-title svg{width:14px;height:14px;transition:transform .2s}
+.sidebar-group-title.expanded svg{transform:rotate(90deg)}
+.sidebar-children{overflow:hidden}
+.sidebar-child{padding:8px 16px 8px 36px;cursor:pointer;color:var(--sidebar-text);font-size:13px;transition:all .12s;border-left:3px solid transparent}
+.sidebar-child:hover{color:var(--primary);background:#FAFAFA}
+.sidebar-child.active{color:var(--primary);background:var(--sidebar-active);border-left-color:var(--primary)}
+
+.main-content{margin-left:200px;margin-top:48px;min-height:calc(100vh - 48px);background:#F5F6FA}
+.breadcrumb{padding:14px 24px 0;font-size:12px;color:var(--text-secondary)}
+.breadcrumb a{color:var(--text-secondary);text-decoration:none}
+.breadcrumb a:hover{color:var(--primary)}
+.breadcrumb span{margin:0 6px;color:#ccc}
+.breadcrumb .current{color:var(--text-primary);margin-left:6px}
+
+.page-container{padding:16px 24px}
+.filter-bar{background:#fff;border-radius:6px;padding:16px 20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.filter-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filter-item{display:flex;align-items:center;gap:6px}
+.filter-item label{font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.filter-input{height:32px;border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:12px;width:140px;outline:none;transition:border-color .15s}
+.filter-input:focus{border-color:var(--primary)}
+.filter-select{height:32px;border:1px solid var(--border);border-radius:4px;padding:0 28px 0 10px;font-size:12px;width:130px;outline:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 10px center #fff;background-size:10px;cursor:pointer}
+.filter-select:focus{border-color:var(--primary)}
+.btn{height:32px;padding:0 16px;border-radius:4px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;transition:all .15s;white-space:nowrap}
+.btn-default{background:#fff;color:var(--text-primary);border-color:var(--border)}
+.btn-default:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-success{background:#fff;color:var(--success);border-color:var(--success)}
+.btn-success:hover{background:var(--success);color:#fff}
+.btn-link{background:none;color:var(--primary);padding:0 4px}
+.btn-link:hover{text-decoration:underline}
+.filter-actions{margin-left:auto;display:flex;gap:8px}
+
+.table-container{background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,0.05);overflow:hidden}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{background:#FAFBFC;text-align:left;padding:11px 14px;font-size:12px;color:var(--text-secondary);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap;position:relative}
+.data-table th:first-child{padding-left:18px}
+.data-table td{padding:10px 14px;font-size:12px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.data-table td:first-child{padding-left:18px}
+.data-table tr:hover td{background:#FAFCFF}
+.data-table .col-check{width:38px}
+.data-table .col-num{width:70px}
+.data-table .col-name{}
+.data-table .col-type{width:90px}
+.data-table .col-bay{width:80px}
+.data-table .col-area{width:90px}
+.data-table .col-device{width:120px}
+.data-table .col-remark{min-width:100px}
+.data-table .col-action{width:110px;text-align:center}
+.checkbox-custom{width:16px;height:16px;border:1px solid #ccc;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .12s}
+.checkbox-custom:hover{border-color:var(--primary)}
+.checkbox-custom.checked{background:var(--primary);border-color:var(--primary)}
+.checkbox-custom.checked::after{content:'';width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.text-empty{color:#ccc}
+.action-link{color:var(--primary);cursor:pointer;text-decoration:none;margin:0 4px}
+.action-link:hover{text-decoration:underline}
+.action-link.delete{color:var(--danger)}
+
+.toolbar-bottom{display:flex;align-items:center;gap:12px;padding:12px 0}
+.toolbar-bottom .btn{height:30px;font-size:12px}
+.pagination{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary)}
+.pagination-info{margin-right:8px}
+.page-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;transition:all .12s}
+.page-btn:hover:not(.disabled){border-color:var(--primary);color:var(--primary)}
+.page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.page-btn.disabled{color:#ccc;cursor:not-allowed}
+.page-size{border:1px solid var(--border);border-radius:4px;padding:4px 8px;outline:none;cursor:pointer;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="10" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="12" r="2" fill="currentColor"/><circle cx="17" cy="12" r="2" fill="currentColor"/><path d="M5 7V5a4 4 0 018 0v2M11 7V5a4 4 0 018 0v2" stroke="currentColor" stroke-width="2"/></svg>
+    YOUITMS
+  </div>
+  <nav class="topbar-nav">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>统计报表</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M22 10H2"/><path d="M6 14h.01M10 14h.01"/></svg>运行监控</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>管理中心</a>
+    <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09z"/></svg>配置中心</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09z"/></svg>系统管理</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="topbar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></span>
+    <span class="topbar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>
+    <span class="topbar-user">YOUITMS</span>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="sidebar-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Fleet配置
+  </div>
+  <div class="sidebar-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="12" r="2"/><path d="M5 7V5a4 4 0 018 0v2M11 7V5a4 4 0 018 0v2"/></svg>
+    机器人管理
+    <svg style="margin-left:auto;width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="sidebar-group-title expanded" onclick="toggleGroup(this)">
+    业务配置
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="sidebar-children" style="display:block">
+    <div class="sidebar-child">区域</div>
+    <div class="sidebar-child">Bay</div>
+    <div class="sidebar-child active">设备</div>
+    <div class="sidebar-child">库位</div>
+  </div>
+  <div class="sidebar-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    流程模板
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="breadcrumb">
+    <a href="#">配置中心</a> <span>&gt;</span>
+    <a href="#">业务配置</a> <span>&gt;</span>
+    <span class="current">设备</span>
+  </div>
+
+  <div class="page-container">
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>编号</label>
+          <input type="text" class="filter-input" placeholder="">
+        </div>
+        <div class="filter-item">
+          <label>名称</label>
+          <input type="text" class="filter-input" placeholder="">
+        </div>
+        <div class="filter-item">
+          <label>类型</label>
+          <select class="filter-select"><option value=""></option><option>机器人工位</option><option>机台设备</option><option>电子货架</option></select>
+        </div>
+        <div class="filter-item">
+          <label>Bay名称</label>
+          <select class="filter-select"><option value=""></option><option>A</option><option>B</option></select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-default">搜索</button>
+          <button class="btn btn-default">清空</button>
+          <button class="btn btn-primary">+ 新增</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-check"><div class="checkbox-custom" onclick="toggleAll(this)"></div></th>
+            <th class="col-num">编号</th>
+            <th class="col-name">名称</th>
+            <th class="col-type">类型</th>
+            <th class="col-bay">Bay名称</th>
+            <th class="col-area">区域名称</th>
+            <th class="col-device">关联设备</th>
+            <th class="col-remark">备注</th>
+            <th class="col-action">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="checkbox-custom" onclick="toggleCheck(this)"></div></td>
+            <td>111</td>
+            <td>机器人111的车厢</td>
+            <td>机器人工位</td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td><a class="action-link">编辑</a><a class="action-link delete">删除</a></td>
+          </tr>
+          <tr>
+            <td><div class="checkbox-custom" onclick="toggleCheck(this)"></div></td>
+            <td>112</td>
+            <td>机器人112的车厢</td>
+            <td>机器人工位</td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td><a class="action-link">编辑</a><a class="action-link delete">删除</a></td>
+          </tr>
+          <tr>
+            <td><div class="checkbox-custom" onclick="toggleCheck(this)"></div></td>
+            <td>76</td>
+            <td>机器人76的车厢</td>
+            <td>机器人工位</td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td><a class="action-link">编辑</a><a class="action-link delete">删除</a></td>
+          </tr>
+          <tr>
+            <td><div class="checkbox-custom" onclick="toggleCheck(this)"></div></td>
+            <td>75</td>
+            <td>机器人75的车厢</td>
+            <td>机器人工位</td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td class="text-empty"></td>
+            <td><a class="action-link">编辑</a><a class="action-link delete">删除</a></td>
+          </tr>
+          <tr>
+            <td><div class="checkbox-custom" onclick="toggleCheck(this)"></div></td>
+            <td>A_sageao2</td>
+            <td>A_sageao2</td>
+            <td>机台设备</td>
+            <td>A</td>
+            <td>测试车间</td>
+            <td>扫胶机#1</td>
+            <td class="text-empty"></td>
+            <td><a class="action-link">编辑</a><a class="action-link delete">删除</a></td>
+          </tr>
+          <tr>
+            <td><div class="checkbox-custom" onclick="toggleCheck(this)"></div></td>
+            <td>B_Erack</td>
+            <td>B_Erack</td>
+            <td>电子货架</td>
+            <td>B</td>
+            <td>测试车间</td>
+            <td>AGV-03, AGV-07</td>
+            <td class="text-empty"></td>
+            <td><a class="action-link">编辑</a><a class="action-link delete">删除</a></td>
+          </tr>
+          <tr>
+            <td><div class="checkbox-custom" onclick="toggleCheck(this)"></div></td>
+            <td>A_sageao1</td>
+            <td>A_sageao1</td>
+            <td>机台设备</td>
+            <td>A</td>
+            <td>测试车间</td>
+            <td>倒片机#2</td>
+            <td class="text-empty"></td>
+            <td><a class="action-link">编辑</a><a class="action-link delete">删除</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="padding:14px 20px">
+        <div class="toolbar-bottom">
+          <button class="btn btn-default">全删除</button>
+          <button class="btn btn-default">批量导入</button>
+          <button class="btn btn-default">批量导出</button>
+          <button class="btn btn-default">下载模板</button>
+          <div class="pagination">
+            <span class="pagination-info">共 7 条数据</span>
+            <span class="page-btn disabled">&lt;</span>
+            <span class="page-btn active">1</span>
+            <span class="page-btn disabled">&gt;</span>
+            <select class="page-size"><option>50</option><option>20</option><option>10</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleGroup(el) {
+  el.classList.toggle('expanded');
+  const children = el.nextElementSibling;
+  if (children && children.classList.contains('sidebar-children')) {
+    children.style.display = children.style.display === 'block' ? 'none' : 'block';
+  }
+}
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+}
+function toggleAll(el) {
+  el.classList.toggle('checked');
+  const allChecks = document.querySelectorAll('.data-table tbody .checkbox-custom');
+  const isChecked = el.classList.contains('checked');
+  allChecks.forEach(function(c) {
+    if (isChecked) c.classList.add('checked'); else c.classList.remove('checked');
+  });
+}
+</script>
+</body>
+</html>

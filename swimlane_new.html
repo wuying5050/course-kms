@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工业机器人任务流程 - 泳道图</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#EFEFEF;color:#333}
+.toolbar{position:fixed;top:0;left:0;right:0;height:44px;background:#3B3B3B;display:flex;align-items:center;padding:0 16px;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.toolbar h1{font-size:14px;font-weight:600;color:#FFFFFF;display:flex;align-items:center;gap:8px}
+.toolbar h1 svg{width:18px;height:18px}
+.toolbar .spacer{flex:1}
+.toolbar .info{font-size:10px;color:rgba(255,255,255,0.5);margin-right:12px}
+.btn-dl{display:inline-flex;align-items:center;gap:4px;padding:5px 14px;background:#FA7311;color:#fff;border:none;border-radius:3px;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-dl:hover{background:#E06610}
+.btn-dl svg{width:12px;height:12px}
+.tabs{position:fixed;top:44px;left:0;right:0;height:38px;background:#FFFFFF;border-bottom:1px solid #E0E0E0;display:flex;align-items:center;padding:0 16px;z-index:99}
+.tab{padding:8px 18px;font-size:12px;color:#666;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;margin-right:2px}
+.tab:hover{color:#FA7311}
+.tab.active{color:#FA7311;border-bottom-color:#FA7311;font-weight:600}
+.container{margin-top:82px;padding:12px;overflow:auto;height:calc(100vh - 82px);display:flex;justify-content:center}
+canvas{display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.diagram{display:none}
+.diagram.active{display:block}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="16" r="1"/><path d="M5 11V7a7 0 0114 0v4"/></svg>
+    工业机器人任务流程
+  </h1>
+  <div class="spacer"></div>
+  <span class="info" id="infoText"></span>
+  <button class="btn-dl" onclick="downloadCurrent()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 0 00-2 2v16a2 0 002 2h12a2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    下载PDF
+  </button>
+  <button class="btn-dl" onclick="downloadAllPDF()" style="margin-left:6px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 0 00-2 2v16a2 0 002 2h12a2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    下载全部PDF
+  </button>
+  <button class="btn-dl" onclick="downloadCurrentPNG()" style="margin-left:6px;background:#4CAF50">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 0 01-2 2H5a2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    下载PNG
+  </button>
+  <button class="btn-dl" onclick="downloadAllPNG()" style="margin-left:6px;background:#4CAF50">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 0 01-2 2H5a2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    下载全部PNG
+  </button>
+</div>
+<div class="tabs">
+  <div class="tab active" data-index="0">扫胶机任务流程</div>
+  <div class="tab" data-index="1">倒片机任务流程</div>
+  <div class="tab" data-index="2">清洗机任务流程</div>
+  <div class="tab" data-index="3">倒片机-溅射机搬运</div>
+</div>
+<div class="container" id="container"></div>
+
+<script>
+var C = { primary: '#FA7311', dark: '#C85A0A', light: '#FFF4EB', mid: '#FB8C3A' };
+var FONT = '"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+var currentDiagram = 0;
+var diagrams = [];
+
+function createDiagram(config) {
+  var canvasW = config.marginLeft + config.lanes.length * config.laneW + config.marginRight;
+  var canvasH = config.marginTop + config.headerH + (config.maxRow + 1) * config.rowH + config.marginBottom;
+
+  function getNodeCX(lane) {
+    if (lane === -1) return config.marginLeft + (config.lanes.length * config.laneW) / 2;
+    return config.marginLeft + lane * config.laneW + config.laneW / 2;
+  }
+  function getNodeCY(row) { return config.marginTop + config.headerH + row * config.rowH + config.rowH / 2; }
+  function getNodeH(type) {
+    if (type === 'start' || type === 'end') return config.startEndH;
+    if (type === 'decision') return config.decisionH;
+    return config.nodeH;
+  }
+  function getNodeW(type) {
+    if (type === 'start' || type === 'end') return config.startEndW;
+    if (type === 'decision') return config.decisionW;
+    return config.nodeW;
+  }
+  function nodeMap() { var m = {}; config.nodes.forEach(function(n) { m[n.id] = n; }); return m; }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function drawRect(ctx, x, y, w, h) { ctx.beginPath(); ctx.rect(x, y, w, h); ctx.closePath(); }
+  function drawDiamond(ctx, cx, cy, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - h / 2); ctx.lineTo(cx + w / 2, cy);
+    ctx.lineTo(cx, cy + h / 2); ctx.lineTo(cx - w / 2, cy);
+    ctx.closePath();
+  }
+  function drawArrowHead(ctx, x, y, angle, size) {
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineTo(x - size * Math.cos(angle - Math.PI / 7), y - size * Math.sin(angle - Math.PI / 7));
+    ctx.lineTo(x - size * Math.cos(angle + Math.PI / 7), y - size * Math.sin(angle + Math.PI / 7));
+    ctx.closePath(); ctx.fill();
+  }
+
+  function getOrthogonalRoute(fromNode, toNode) {
+    var fromCX = getNodeCX(fromNode.lane), fromCY = getNodeCY(fromNode.row);
+    var fromW = getNodeW(fromNode.type), fromH = getNodeH(fromNode.type);
+    var toCX = getNodeCX(toNode.lane), toCY = getNodeCY(toNode.row);
+    var toW = getNodeW(toNode.type), toH = getNodeH(toNode.type);
+    var sameLane = fromNode.lane === toNode.lane;
+    var points = [];
+
+    if (fromNode.type === 'decision' && !sameLane) {
+      var exitX = toNode.lane < fromNode.lane ? fromCX - fromW / 2 : fromCX + fromW / 2;
+      var entryX = toNode.lane < fromNode.lane ? toCX + toW / 2 : toCX - toW / 2;
+      var midX = (exitX + entryX) / 2;
+      points.push([exitX, fromCY], [midX, fromCY], [midX, toCY], [entryX, toCY]);
+      return {points: points, endAngle: toCY > fromCY ? Math.PI / 2 : -Math.PI / 2, endX: entryX, endY: toCY};
+    }
+    if (sameLane) {
+      points.push([fromCX, fromCY + fromH / 2], [toCX, toCY - toH / 2]);
+      return {points: points, endAngle: Math.PI / 2, endX: toCX, endY: toCY - toH / 2};
+    }
+    var startY = fromCY + fromH / 2, endY = toCY - toH / 2;
+    var midY = Math.round((startY + endY) / 2);
+    points.push([fromCX, startY], [fromCX, midY], [toCX, midY], [toCX, endY]);
+    return {points: points, endAngle: Math.PI / 2, endX: toCX, endY: endY};
+  }
+
+  function render(ctx) {
+    var nm = nodeMap();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    config.lanes.forEach(function(lane, i) {
+      var x = config.marginLeft + i * config.laneW;
+      ctx.fillStyle = i % 2 === 0 ? '#FFFFFF' : '#FAFAFA';
+      ctx.fillRect(x, config.marginTop + config.headerH, config.laneW, canvasH - config.marginTop - config.headerH - config.marginBottom);
+    });
+
+    ctx.strokeStyle = '#E0E0E0'; ctx.lineWidth = 0.5;
+    for (var li = 0; li <= config.lanes.length; li++) {
+      ctx.beginPath();
+      ctx.moveTo(config.marginLeft + li * config.laneW, config.marginTop);
+      ctx.lineTo(config.marginLeft + li * config.laneW, canvasH - config.marginBottom);
+      ctx.stroke();
+    }
+
+    if (config.phases) {
+      config.phases.forEach(function(phase) {
+        var y1 = config.marginTop + config.headerH + phase.startRow * config.rowH;
+        var y2 = config.marginTop + config.headerH + (phase.endRow + 1) * config.rowH;
+        var midY = (y1 + y2) / 2;
+        ctx.fillStyle = phase.color; ctx.globalAlpha = 0.03;
+        ctx.fillRect(config.marginLeft, y1, config.lanes.length * config.laneW, y2 - y1);
+        ctx.globalAlpha = 1;
+        ctx.save(); ctx.translate(16, midY); ctx.rotate(-Math.PI / 2);
+        ctx.font = '600 9px ' + FONT; ctx.fillStyle = phase.color; ctx.globalAlpha = 0.5;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(phase.name, 0, 0);
+        ctx.globalAlpha = 1; ctx.restore();
+        if (phase.startRow > 0) {
+          ctx.beginPath(); ctx.strokeStyle = '#D0D7DE'; ctx.lineWidth = 0.8;
+          ctx.moveTo(config.marginLeft, y1); ctx.lineTo(config.marginLeft + config.lanes.length * config.laneW, y1);
+          ctx.stroke();
+        }
+      });
+    }
+
+    ctx.fillStyle = C.primary;
+    drawRect(ctx, config.marginLeft, config.marginTop, config.lanes.length * config.laneW, config.headerH);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    config.lanes.forEach(function(lane, i) {
+      var cx = getNodeCX(i), cy = config.marginTop + config.headerH / 2;
+      ctx.font = '600 11px ' + FONT; ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lane, cx, cy);
+      if (i > 0) {
+        ctx.beginPath(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 0.5;
+        ctx.moveTo(config.marginLeft + i * config.laneW, config.marginTop + 6);
+        ctx.lineTo(config.marginLeft + i * config.laneW, config.marginTop + config.headerH - 6);
+        ctx.stroke();
+      }
+    });
+
+    config.edges.forEach(function(edge) {
+      var fromNode = nm[edge.from], toNode = nm[edge.to];
+      if (!fromNode || !toNode) return;
+      var route = getOrthogonalRoute(fromNode, toNode);
+      var isDashed = edge.style === 'dashed';
+      var color = isDashed ? '#C62828' : '#888888';
+      ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 1;
+      if (isDashed) ctx.setLineDash([4, 2]);
+      var pts = route.points;
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      drawArrowHead(ctx, route.endX, route.endY, route.endAngle, 4);
+
+      if (edge.label) {
+        var labelX, labelY, sameLane = fromNode.lane === toNode.lane;
+        if (sameLane) { labelX = pts[0][0] + 8; labelY = (pts[0][1] + pts[1][1]) / 2; }
+        else {
+          var hSegIdx = -1;
+          for (var j = 0; j < pts.length - 1; j++) { if (Math.abs(pts[j][1] - pts[j+1][1]) < 1) { hSegIdx = j; break; } }
+          if (hSegIdx >= 0) { labelX = (pts[hSegIdx][0] + pts[hSegIdx+1][0]) / 2; labelY = pts[hSegIdx][1] - 6; }
+          else { labelX = (pts[0][0] + pts[pts.length-1][0]) / 2; labelY = (pts[0][1] + pts[pts.length-1][1]) / 2; }
+        }
+        ctx.font = '500 8px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        var tw = ctx.measureText(edge.label).width + 8, th = 13;
+        drawRoundRect(ctx, labelX - tw / 2, labelY - th / 2, tw, th, 2);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = isDashed ? '#C62828' : C.primary; ctx.lineWidth = 0.5; ctx.stroke();
+        ctx.fillStyle = isDashed ? '#B71C1C' : C.dark; ctx.fillText(edge.label, labelX, labelY);
+      }
+    });
+
+    config.nodes.forEach(function(node) {
+      var cx = getNodeCX(node.lane), cy = getNodeCY(node.row);
+      var w = getNodeW(node.type), h = getNodeH(node.type);
+
+      if (node.type === 'start' || node.type === 'end') {
+        drawRoundRect(ctx, cx - w / 2, cy - h / 2, w, h, 4);
+        ctx.fillStyle = C.primary; ctx.fill();
+        ctx.font = '600 11px ' + FONT; ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(node.text, cx, cy);
+      } else if (node.type === 'decision') {
+        drawDiamond(ctx, cx, cy, w, h);
+        ctx.fillStyle = C.light; ctx.fill();
+        ctx.strokeStyle = C.primary; ctx.lineWidth = 1; ctx.stroke();
+        ctx.font = '500 9px ' + FONT; ctx.fillStyle = C.dark;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(node.text, cx, cy);
+      } else if (node.type === 'error') {
+        drawRoundRect(ctx, cx - w / 2, cy - h / 2, w, h, 3);
+        ctx.fillStyle = '#FFF5F5'; ctx.fill();
+        ctx.strokeStyle = '#C62828'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.font = '11px ' + FONT; ctx.fillStyle = '#B71C1C';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(node.text, cx, cy);
+      } else {
+        drawRoundRect(ctx, cx - w / 2, cy - h / 2, w, h, 3);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = C.primary; ctx.lineWidth = 1; ctx.stroke();
+        ctx.font = '11px ' + FONT; ctx.fillStyle = '#333333';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(node.text, cx, cy);
+      }
+    });
+
+    ctx.font = '9px ' + FONT; ctx.fillStyle = '#BBBBBB';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('RoboFleet 调度系统', canvasW / 2, canvasH - 10);
+  }
+
+  return { render: render, canvasW: canvasW, canvasH: canvasH, name: config.name, info: config.info };
+}
+
+var CFG = {
+  laneW: 190, rowH: 58, nodeW: 164, nodeH: 36,
+  decisionW: 110, decisionH: 48,
+  startEndW: 72, startEndH: 26,
+  headerH: 34, marginLeft: 80,
+  marginTop: 16, marginRight: 16, marginBottom: 24
+};
+
+var diagram1 = {
+  name: '扫胶机任务流程',
+  lanes: ['MES系统', 'AGV系统', 'OW', 'Erack-Server', '扫胶机'],
+  nodes: [
+    {id:'start',lane:-1,row:0,text:'开始',type:'start'},
+    {id:'n1',lane:0,row:1,text:'下发机台上料任务',type:'process'},
+    {id:'n2',lane:1,row:2,text:'收到上料任务，调度OW去货架取料',type:'process'},
+    {id:'n4',lane:2,row:3,text:'前往货架取料',type:'process'},
+    {id:'n5',lane:2,row:4,text:'到达货架位置，通知AGV系统',type:'process'},
+    {id:'n6',lane:1,row:5,text:'向Erack-Server校验货架是否有料',type:'process'},
+    {id:'d1',lane:1,row:6,text:'货架是否有料?',type:'decision'},
+    {id:'n7',lane:2,row:7,text:'取料完成，并上报AGV系统',type:'process'},
+    {id:'n8',lane:0,row:7,text:'收到异常上报，等待人工介入',type:'error'},
+    {id:'n10',lane:3,row:8,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n11',lane:1,row:9,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n12',lane:1,row:10,text:'调度OW去扫胶机送料',type:'process'},
+    {id:'n13',lane:2,row:11,text:'前往扫胶机送料',type:'process'},
+    {id:'n14',lane:2,row:12,text:'到达扫胶机位置',type:'process'},
+    {id:'e1',lane:2,row:13,text:'OW发起取放料请求',type:'process'},
+    {id:'d2',lane:4,row:14,text:'扫胶机通过E84反馈是否能取放料?',type:'decision'},
+    {id:'n15',lane:0,row:15,text:'收到异常上报，等待人工处理',type:'error'},
+    {id:'n20',lane:2,row:16,text:'把料放到扫胶机上',type:'process'},
+    {id:'n22',lane:4,row:17,text:'加工物料完成',type:'process'},
+    {id:'n23',lane:0,row:18,text:'下发机台下料任务',type:'process'},
+    {id:'n24',lane:1,row:19,text:'收到下料任务，调度OW去扫胶机取料',type:'process'},
+    {id:'n26',lane:2,row:20,text:'前往扫胶机取料',type:'process'},
+    {id:'n27',lane:2,row:21,text:'到达扫胶机位置',type:'process'},
+    {id:'e2',lane:2,row:22,text:'OW发起取放料请求',type:'process'},
+    {id:'d3',lane:4,row:23,text:'扫胶机通过E84反馈是否能取放料?',type:'decision'},
+    {id:'n31',lane:0,row:24,text:'收到异常上报，等待人工处理',type:'error'},
+    {id:'n33',lane:2,row:25,text:'把料从扫胶机上取下',type:'process'},
+    {id:'n35',lane:1,row:26,text:'调度OW去货架放料',type:'process'},
+    {id:'n36',lane:2,row:27,text:'前往货架送料',type:'process'},
+    {id:'n37',lane:2,row:28,text:'到达货架位置，通知AGV系统',type:'process'},
+    {id:'n38',lane:1,row:29,text:'向Erack-Server校验货架是否有料',type:'process'},
+    {id:'d4',lane:1,row:30,text:'货架是否有料?',type:'decision'},
+    {id:'n39',lane:2,row:31,text:'放料完成',type:'process'},
+    {id:'n40',lane:1,row:31,text:'查找空储位替换任务',type:'process'},
+    {id:'n41',lane:3,row:32,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'end',lane:-1,row:33,text:'结束',type:'end'}
+  ],
+  edges: [
+    {from:'start',to:'n1'},{from:'n1',to:'n2'},{from:'n2',to:'n4'},{from:'n4',to:'n5'},{from:'n5',to:'n6'},{from:'n6',to:'d1'},
+    {from:'d1',to:'n7',label:'有料',style:'solid'},{from:'d1',to:'n8',label:'无料',style:'dashed'},
+    {from:'n7',to:'n10'},{from:'n10',to:'n11'},{from:'n11',to:'n12'},{from:'n12',to:'n13'},{from:'n13',to:'n14'},{from:'n14',to:'e1'},{from:'e1',to:'d2'},
+    {from:'d2',to:'n20',label:'能',style:'solid'},{from:'d2',to:'n15',label:'不能',style:'dashed'},
+    {from:'n20',to:'n22'},{from:'n22',to:'n23'},{from:'n23',to:'n24'},{from:'n24',to:'n26'},{from:'n26',to:'n27'},{from:'n27',to:'e2'},{from:'e2',to:'d3'},
+    {from:'d3',to:'n33',label:'能',style:'solid'},{from:'d3',to:'n31',label:'不能',style:'dashed'},
+    {from:'n33',to:'n35'},{from:'n35',to:'n36'},{from:'n36',to:'n37'},{from:'n37',to:'n38'},{from:'n38',to:'d4'},
+    {from:'d4',to:'n39',label:'无料',style:'solid'},{from:'d4',to:'n40',label:'有料',style:'dashed'},
+    {from:'n39',to:'n41'},{from:'n40',to:'n41'},{from:'n41',to:'end'}
+  ],
+  phases: [
+    {name:'上料阶段',startRow:0,endRow:9,color:C.primary},
+    {name:'送料上机',startRow:10,endRow:16,color:C.mid},
+    {name:'加工阶段',startRow:17,endRow:17,color:C.mid},
+    {name:'下料阶段',startRow:18,endRow:25,color:C.mid},
+    {name:'回库阶段',startRow:26,endRow:33,color:C.primary}
+  ],
+  maxRow: 33,
+  info: '5 参与方 · 4 决策点'
+};
+
+var diagram2 = {
+  name: '倒片机任务流程',
+  lanes: ['MES系统', 'AGV系统', 'OW', 'Erack-Server', '倒片机'],
+  nodes: [
+    {id:'start',lane:-1,row:0,text:'开始',type:'start'},
+    {id:'n1',lane:0,row:1,text:'下发机台上料任务',type:'process'},
+    {id:'n2',lane:1,row:2,text:'收到上料任务，调度OW去货架取料',type:'process'},
+    {id:'n3',lane:2,row:3,text:'前往货架',type:'process'},
+    {id:'n4',lane:2,row:4,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n5',lane:1,row:5,text:'向Erack-Server校验货架是否有料',type:'process'},
+    {id:'d1',lane:1,row:6,text:'货架是否有料?',type:'decision'},
+    {id:'n7',lane:2,row:7,text:'取料完成并上报AGV系统',type:'process'},
+    {id:'n8',lane:0,row:7,text:'上报异常，等待人工介入处理',type:'error'},
+    {id:'n10',lane:3,row:8,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n11',lane:1,row:9,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n12',lane:1,row:10,text:'调度OW去倒片机送料',type:'process'},
+    {id:'n13',lane:2,row:11,text:'前往倒片机',type:'process'},
+    {id:'n14',lane:2,row:12,text:'到达倒片机位置',type:'process'},
+    {id:'e1',lane:2,row:13,text:'通过E84向倒片机校验料口是否有料',type:'process'},
+    {id:'d2',lane:4,row:14,text:'料口是否有料?',type:'decision'},
+    {id:'n17',lane:2,row:15,text:'向倒片机发起E84请求并进行对接',type:'process'},
+    {id:'n18',lane:0,row:15,text:'上报异常，等待人工处理',type:'error'},
+    {id:'n19',lane:4,row:16,text:'倒片机收到E84请求并进行对接',type:'process'},
+    {id:'n20',lane:2,row:17,text:'把料放到倒片机上',type:'process'},
+    {id:'n21',lane:0,row:18,text:'下发空盒回库任务',type:'process'},
+    {id:'n22',lane:1,row:19,text:'调度OW去倒片机进料口取空盒',type:'process'},
+    {id:'n23',lane:2,row:20,text:'前往倒片机',type:'process'},
+    {id:'n24',lane:2,row:21,text:'到达倒片机进料口',type:'process'},
+    {id:'e2',lane:2,row:22,text:'通过E84向倒片机校验料口是否有空盒',type:'process'},
+    {id:'d3',lane:4,row:23,text:'料口是否有空盒?',type:'decision'},
+    {id:'n25',lane:2,row:24,text:'向倒片机发起E84请求并进行对接',type:'process'},
+    {id:'n26',lane:0,row:24,text:'上报异常，等待人工处理',type:'error'},
+    {id:'n27',lane:4,row:25,text:'倒片机收到E84请求并进行对接',type:'process'},
+    {id:'n28',lane:2,row:26,text:'把空盒放到储位上',type:'process'},
+    {id:'n29',lane:1,row:27,text:'调度OW去货架放空盒',type:'process'},
+    {id:'n30',lane:2,row:28,text:'前往货架',type:'process'},
+    {id:'n31',lane:2,row:29,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n32',lane:1,row:30,text:'向Erack-Server校验货架是否有料',type:'process'},
+    {id:'d4',lane:1,row:31,text:'货架是否有料?',type:'decision'},
+    {id:'n33',lane:2,row:32,text:'把空盒放到货架上',type:'process'},
+    {id:'n34',lane:1,row:32,text:'查找空储位替换任务',type:'process'},
+    {id:'n35',lane:3,row:33,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n36',lane:0,row:34,text:'下发空盒上机任务',type:'process'},
+    {id:'n37',lane:1,row:35,text:'收到任务，调度OW去货架取空盒',type:'process'},
+    {id:'n38',lane:2,row:36,text:'前往货架',type:'process'},
+    {id:'n39',lane:2,row:37,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n40',lane:1,row:38,text:'向Erack-Server校验货架是否有对应空盒',type:'process'},
+    {id:'d5',lane:1,row:39,text:'是否有空盒?',type:'decision'},
+    {id:'n41',lane:2,row:40,text:'取空盒完成并上报AGV系统',type:'process'},
+    {id:'n42',lane:0,row:40,text:'上报异常，等待人工介入处理',type:'error'},
+    {id:'n43',lane:3,row:41,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n44',lane:1,row:42,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n45',lane:1,row:43,text:'调度OW去倒片机送料',type:'process'},
+    {id:'n46',lane:2,row:44,text:'前往倒片机',type:'process'},
+    {id:'n47',lane:2,row:45,text:'到达倒片机位置',type:'process'},
+    {id:'e3',lane:2,row:46,text:'通过E84向倒片机校验料口是否有料',type:'process'},
+    {id:'d6',lane:4,row:47,text:'料口是否有料?',type:'decision'},
+    {id:'n49',lane:2,row:48,text:'向倒片机发起E84请求并进行对接',type:'process'},
+    {id:'n50',lane:0,row:48,text:'上报异常，等待人工处理',type:'error'},
+    {id:'n51',lane:4,row:49,text:'倒片机收到E84请求并进行对接',type:'process'},
+    {id:'n52',lane:2,row:50,text:'把空盒放到倒片机上',type:'process'},
+    {id:'n53',lane:0,row:51,text:'下发机台下料任务',type:'process'},
+    {id:'n54',lane:1,row:52,text:'调度OW前往倒片机出料口',type:'process'},
+    {id:'n55',lane:2,row:53,text:'到达倒片机出料口',type:'process'},
+    {id:'e4',lane:2,row:54,text:'通过E84向倒片机校验料口是否有料',type:'process'},
+    {id:'d7',lane:4,row:55,text:'料口是否有料?',type:'decision'},
+    {id:'n56',lane:2,row:56,text:'向倒片机发起E84请求并进行对接',type:'process'},
+    {id:'n57',lane:0,row:56,text:'上报异常，等待人工处理',type:'error'},
+    {id:'n58',lane:4,row:57,text:'倒片机收到E84请求并进行对接',type:'process'},
+    {id:'n59',lane:1,row:58,text:'调度OW去货架送料',type:'process'},
+    {id:'n60',lane:2,row:59,text:'前往货架',type:'process'},
+    {id:'n61',lane:2,row:60,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n62',lane:1,row:61,text:'向Erack-Server校验货架位置是否有料',type:'process'},
+    {id:'d8',lane:1,row:62,text:'货架是否有料?',type:'decision'},
+    {id:'n63',lane:2,row:63,text:'把盒子放到货架上',type:'process'},
+    {id:'n64',lane:1,row:63,text:'查找空储位替换任务',type:'process'},
+    {id:'n65',lane:3,row:64,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n66',lane:1,row:65,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'end',lane:-1,row:66,text:'结束',type:'end'}
+  ],
+  edges: [
+    {from:'start',to:'n1'},{from:'n1',to:'n2'},{from:'n2',to:'n3'},{from:'n3',to:'n4'},{from:'n4',to:'n5'},{from:'n5',to:'d1'},
+    {from:'d1',to:'n7',label:'有料',style:'solid'},{from:'d1',to:'n8',label:'无料',style:'dashed'},
+    {from:'n7',to:'n10'},{from:'n10',to:'n11'},{from:'n11',to:'n12'},{from:'n12',to:'n13'},{from:'n13',to:'n14'},{from:'n14',to:'e1'},{from:'e1',to:'d2'},
+    {from:'d2',to:'n17',label:'无料',style:'solid'},{from:'d2',to:'n18',label:'有料',style:'dashed'},
+    {from:'n17',to:'n19'},{from:'n19',to:'n20'},{from:'n20',to:'n21'},{from:'n21',to:'n22'},{from:'n22',to:'n23'},{from:'n23',to:'n24'},{from:'n24',to:'e2'},{from:'e2',to:'d3'},
+    {from:'d3',to:'n25',label:'有空盒',style:'solid'},{from:'d3',to:'n26',label:'无空盒',style:'dashed'},
+    {from:'n25',to:'n27'},{from:'n27',to:'n28'},{from:'n28',to:'n29'},{from:'n29',to:'n30'},{from:'n30',to:'n31'},{from:'n31',to:'n32'},{from:'n32',to:'d4'},
+    {from:'d4',to:'n33',label:'无料',style:'solid'},{from:'d4',to:'n34',label:'有料',style:'dashed'},
+    {from:'n33',to:'n35'},{from:'n34',to:'n35'},{from:'n35',to:'n36'},{from:'n36',to:'n37'},{from:'n37',to:'n38'},{from:'n38',to:'n39'},{from:'n39',to:'n40'},{from:'n40',to:'d5'},
+    {from:'d5',to:'n41',label:'有空盒',style:'solid'},{from:'d5',to:'n42',label:'无空盒',style:'dashed'},
+    {from:'n41',to:'n43'},{from:'n43',to:'n44'},{from:'n44',to:'n45'},{from:'n45',to:'n46'},{from:'n46',to:'n47'},{from:'n47',to:'e3'},{from:'e3',to:'d6'},
+    {from:'d6',to:'n49',label:'无料',style:'solid'},{from:'d6',to:'n50',label:'有料',style:'dashed'},
+    {from:'n49',to:'n51'},{from:'n51',to:'n52'},{from:'n52',to:'n53'},{from:'n53',to:'n54'},{from:'n54',to:'n55'},{from:'n55',to:'e4'},{from:'e4',to:'d7'},
+    {from:'d7',to:'n56',label:'有料',style:'solid'},{from:'d7',to:'n57',label:'无料',style:'dashed'},
+    {from:'n56',to:'n58'},{from:'n58',to:'n59'},{from:'n59',to:'n60'},{from:'n60',to:'n61'},{from:'n61',to:'n62'},{from:'n62',to:'d8'},
+    {from:'d8',to:'n63',label:'无料',style:'solid'},{from:'d8',to:'n64',label:'有料',style:'dashed'},
+    {from:'n63',to:'n65'},{from:'n64',to:'n65'},{from:'n65',to:'n66'},{from:'n66',to:'end'}
+  ],
+  phases: [
+    {name:'机台上料阶段',startRow:0,endRow:9,color:C.primary},
+    {name:'送料上机',startRow:10,endRow:20,color:C.mid},
+    {name:'空盒回库阶段',startRow:21,endRow:33,color:C.mid},
+    {name:'空盒上机阶段',startRow:34,endRow:50,color:C.mid},
+    {name:'机台下料阶段',startRow:51,endRow:66,color:C.primary}
+  ],
+  maxRow: 66,
+  info: '5 参与方 · 8 决策点'
+};
+
+var diagram3 = {
+  name: '清洗机任务流程',
+  lanes: ['MES系统', 'AGV系统', 'OW', 'Erack-Server', '清洗机'],
+  nodes: [
+    {id:'start',lane:-1,row:0,text:'开始',type:'start'},
+    {id:'n1',lane:0,row:1,text:'下发机台上料任务（两个）',type:'process'},
+    {id:'n2',lane:1,row:2,text:'收到上料任务，调度OW去货架取料',type:'process'},
+    {id:'n3',lane:2,row:3,text:'前往货架',type:'process'},
+    {id:'n4',lane:2,row:4,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n5',lane:1,row:5,text:'向Erack-Server校验货架是否有料（第一个）',type:'process'},
+    {id:'d1',lane:1,row:6,text:'货架是否有料?',type:'decision'},
+    {id:'n7',lane:2,row:7,text:'取料完成（第一个）并上报AGV系统',type:'process'},
+    {id:'n8',lane:0,row:7,text:'上报异常，等待人工介入处理',type:'error'},
+    {id:'n10',lane:3,row:8,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n11',lane:1,row:9,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n12',lane:1,row:10,text:'向Erack-Server校验货架是否有料（第二个）',type:'process'},
+    {id:'d2',lane:1,row:11,text:'货架是否有料?',type:'decision'},
+    {id:'n13',lane:2,row:12,text:'取料完成（第二个）并上报AGV系统',type:'process'},
+    {id:'n14',lane:0,row:12,text:'上报异常，等待人工介入处理',type:'error'},
+    {id:'n15',lane:3,row:13,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n16',lane:1,row:14,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n17',lane:1,row:15,text:'调度OW去清洗机送料',type:'process'},
+    {id:'n18',lane:2,row:16,text:'前往清洗机',type:'process'},
+    {id:'n19',lane:2,row:17,text:'到达清洗机位置',type:'process'},
+    {id:'e1',lane:2,row:18,text:'通过E84向清洗机校验料口是否有料',type:'process'},
+    {id:'d3',lane:4,row:19,text:'料口是否有料?',type:'decision'},
+    {id:'n22',lane:2,row:20,text:'向清洗机发起E84请求并进行对接',type:'process'},
+    {id:'n23',lane:0,row:20,text:'上报异常，等待人工处理',type:'error'},
+    {id:'n24',lane:4,row:21,text:'清洗机收到E84请求并进行对接',type:'process'},
+    {id:'n25',lane:2,row:22,text:'把料（第一个）放到清洗机上',type:'process'},
+    {id:'n26',lane:0,row:23,text:'下发空盒回库任务（第一个）',type:'process'},
+    {id:'n27',lane:2,row:24,text:'把第一个空盒放到自身储位上',type:'process'},
+    {id:'n28',lane:2,row:25,text:'接着执行第二个机台上料任务',type:'process'},
+    {id:'n29',lane:2,row:26,text:'把第二个料放到清洗机上',type:'process'},
+    {id:'n30',lane:0,row:27,text:'下发空盒回库任务（第二个）',type:'process'},
+    {id:'n31',lane:2,row:28,text:'把第二个空盒放到自身储位上',type:'process'},
+    {id:'n32',lane:1,row:29,text:'调度OW去货架送空盒子（两个）',type:'process'},
+    {id:'n33',lane:2,row:30,text:'前往货架',type:'process'},
+    {id:'n34',lane:2,row:31,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n35',lane:1,row:32,text:'向Erack-Server校验货架位置（第一个）是否有料',type:'process'},
+    {id:'d4',lane:1,row:33,text:'货架是否有料?',type:'decision'},
+    {id:'n37',lane:2,row:34,text:'把盒子放到货架上',type:'process'},
+    {id:'n38',lane:1,row:34,text:'查找空储位替换任务',type:'process'},
+    {id:'n39',lane:1,row:35,text:'向Erack-Server校验货架位置（第二个）是否有料',type:'process'},
+    {id:'d5',lane:1,row:36,text:'货架是否有料?',type:'decision'},
+    {id:'n41',lane:2,row:37,text:'把空盒子放到货架上',type:'process'},
+    {id:'n42',lane:1,row:37,text:'查找空储位替换任务',type:'process'},
+    {id:'n43',lane:3,row:38,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n44',lane:1,row:39,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n45',lane:0,row:40,text:'下发空盒接料任务',type:'process'},
+    {id:'n46',lane:1,row:41,text:'收到下料任务，调度OW去货架取空盒',type:'process'},
+    {id:'n47',lane:2,row:42,text:'前往货架',type:'process'},
+    {id:'n48',lane:2,row:43,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n49',lane:1,row:44,text:'向Erack-Server校验货架位置是否有空盒（第一个）',type:'process'},
+    {id:'d6',lane:1,row:45,text:'是否有空盒?',type:'decision'},
+    {id:'n51',lane:2,row:46,text:'取空盒完成（第一个）并上报AGV系统',type:'process'},
+    {id:'n52',lane:0,row:46,text:'上报异常，等待人工介入处理',type:'error'},
+    {id:'n53',lane:3,row:47,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n54',lane:1,row:48,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n55',lane:1,row:49,text:'向Erack-Server校验货架位置是否有空盒（第二个）',type:'process'},
+    {id:'d7',lane:1,row:50,text:'是否有空盒?',type:'decision'},
+    {id:'n57',lane:2,row:51,text:'取空盒完成（第二个）并上报AGV系统',type:'process'},
+    {id:'n58',lane:0,row:51,text:'上报异常，等待人工介入处理',type:'error'},
+    {id:'n59',lane:3,row:52,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n60',lane:1,row:53,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n61',lane:1,row:54,text:'调度OW去清洗机',type:'process'},
+    {id:'n62',lane:2,row:55,text:'前往清洗机',type:'process'},
+    {id:'n63',lane:2,row:56,text:'到达清洗机位置',type:'process'},
+    {id:'e2',lane:2,row:57,text:'通过E84向清洗机校验料口是否有料',type:'process'},
+    {id:'d8',lane:4,row:58,text:'料口是否有料?',type:'decision'},
+    {id:'n65',lane:2,row:59,text:'向清洗机发起E84请求并进行对接',type:'process'},
+    {id:'n66',lane:0,row:59,text:'上报异常，等待人工处理',type:'error'},
+    {id:'n67',lane:4,row:60,text:'清洗机收到E84请求并进行对接',type:'process'},
+    {id:'n68',lane:2,row:61,text:'把空盒（第一个）放到清洗机上',type:'process'},
+    {id:'n69',lane:0,row:62,text:'下发机台下料任务（第一个）',type:'process'},
+    {id:'n70',lane:2,row:63,text:'把第一个料盒取下',type:'process'},
+    {id:'n71',lane:2,row:64,text:'接着执行第二个空盒上机任务',type:'process'},
+    {id:'n72',lane:2,row:65,text:'把空盒（第二个）放到清洗机上',type:'process'},
+    {id:'n73',lane:0,row:66,text:'下发机台下料任务（第二个）',type:'process'},
+    {id:'n74',lane:2,row:67,text:'把第二个料盒取下',type:'process'},
+    {id:'n75',lane:1,row:68,text:'调度OW去货架送料',type:'process'},
+    {id:'n76',lane:2,row:69,text:'前往货架',type:'process'},
+    {id:'n77',lane:2,row:70,text:'到达货架位置并通知AGV系统',type:'process'},
+    {id:'n78',lane:1,row:71,text:'向Erack-Server校验货架位置（第一个）是否有料',type:'process'},
+    {id:'d9',lane:1,row:72,text:'货架是否有料?',type:'decision'},
+    {id:'n80',lane:2,row:73,text:'把盒子放到货架上',type:'process'},
+    {id:'n81',lane:1,row:73,text:'查找空储位替换任务',type:'process'},
+    {id:'n82',lane:3,row:74,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n83',lane:1,row:75,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'n84',lane:1,row:76,text:'向Erack-Server校验货架位置（第二个）是否有料',type:'process'},
+    {id:'d10',lane:1,row:77,text:'货架是否有料?',type:'decision'},
+    {id:'n86',lane:2,row:78,text:'把盒子放到货架上',type:'process'},
+    {id:'n87',lane:1,row:78,text:'查找空储位替换任务',type:'process'},
+    {id:'n88',lane:3,row:79,text:'更新货架储位信息 → AGV系统',type:'process'},
+    {id:'n89',lane:1,row:80,text:'更新货架储位信息 → MES系统',type:'process'},
+    {id:'end',lane:-1,row:81,text:'结束',type:'end'}
+  ],
+  edges: [
+    {from:'start',to:'n1'},{from:'n1',to:'n2'},{from:'n2',to:'n3'},{from:'n3',to:'n4'},{from:'n4',to:'n5'},{from:'n5',to:'d1'},
+    {from:'d1',to:'n7',label:'有料',style:'solid'},{from:'d1',to:'n8',label:'无料',style:'dashed'},
+    {from:'n7',to:'n10'},{from:'n10',to:'n11'},{from:'n11',to:'n12'},{from:'n12',to:'d2'},
+    {from:'d2',to:'n13',label:'有料',style:'solid'},{from:'d2',to:'n14',label:'无料',style:'dashed'},
+    {from:'n13',to:'n15'},{from:'n15',to:'n16'},{from:'n16',to:'n17'},{from:'n17',to:'n18'},{from:'n18',to:'n19'},{from:'n19',to:'e1'},{from:'e1',to:'d3'},
+    {from:'d3',to:'n22',label:'无料',style:'solid'},{from:'d3',to:'n23',label:'有料',style:'dashed'},
+    {from:'n22',to:'n24'},{from:'n24',to:'n25'},{from:'n25',to:'n26'},{from:'n26',to:'n27'},{from:'n27',to:'n28'},{from:'n28',to:'n29'},{from:'n29',to:'n30'},{from:'n30',to:'n31'},{from:'n31',to:'n32'},{from:'n32',to:'n33'},{from:'n33',to:'n34'},{from:'n34',to:'n35'},{from:'n35',to:'d4'},
+    {from:'d4',to:'n37',label:'无料',style:'solid'},{from:'d4',to:'n38',label:'有料',style:'dashed'},
+    {from:'n37',to:'n39'},{from:'n38',to:'n39'},{from:'n39',to:'d5'},
+    {from:'d5',to:'n41',label:'无料',style:'solid'},{from:'d5',to:'n42',label:'有料',style:'dashed'},
+    {from:'n41',to:'n43'},{from:'n42',to:'n43'},{from:'n43',to:'n44'},{from:'n44',to:'n45'},{from:'n45',to:'n46'},{from:'n46',to:'n47'},{from:'n47',to:'n48'},{from:'n48',to:'n49'},{from:'n49',to:'d6'},
+    {from:'d6',to:'n51',label:'有空盒',style:'solid'},{from:'d6',to:'n52',label:'无空盒',style:'dashed'},
+    {from:'n51',to:'n53'},{from:'n53',to:'n54'},{from:'n54',to:'n55'},{from:'n55',to:'d7'},
+    {from:'d7',to:'n57',label:'有空盒',style:'solid'},{from:'d7',to:'n58',label:'无空盒',style:'dashed'},
+    {from:'n57',to:'n59'},{from:'n59',to:'n60'},{from:'n60',to:'n61'},{from:'n61',to:'n62'},{from:'n62',to:'n63'},{from:'n63',to:'e2'},{from:'e2',to:'d8'},
+    {from:'d8',to:'n65',label:'无料',style:'solid'},{from:'d8',to:'n66',label:'有料',style:'dashed'},
+    {from:'n65',to:'n67'},{from:'n67',to:'n68'},{from:'n68',to:'n69'},{from:'n69',to:'n70'},{from:'n70',to:'n71'},{from:'n71',to:'n72'},{from:'n72',to:'n73'},{from:'n73',to:'n74'},{from:'n74',to:'n75'},{from:'n75',to:'n76'},{from:'n76',to:'n77'},{from:'n77',to:'n78'},{from:'n78',to:'d9'},
+    {from:'d9',to:'n80',label:'无料',style:'solid'},{from:'d9',to:'n81',label:'有料',style:'dashed'},
+    {from:'n80',to:'n82'},{from:'n81',to:'n82'},{from:'n82',to:'n83'},{from:'n83',to:'n84'},{from:'n84',to:'d10'},
+    {from:'d10',to:'n86',label:'无料',style:'solid'},{from:'d10',to:'n87',label:'有料',style:'dashed'},
+    {from:'n86',to:'n88'},{from:'n87',to:'n88'},{from:'n88',to:'n89'},{from:'n89',to:'end'}
+  ],
+  phases: [
+    {name:'机台上料阶段',startRow:0,endRow:14,color:C.primary},
+    {name:'送料上机阶段',startRow:15,endRow:33,color:C.mid},
+    {name:'空盒回库阶段',startRow:34,endRow:39,color:C.mid},
+    {name:'空盒接料阶段',startRow:40,endRow:61,color:C.mid},
+    {name:'机台下料阶段',startRow:62,endRow:81,color:C.primary}
+  ],
+  maxRow: 81,
+  info: '5 参与方 · 10 决策点'
+};
+
+var diagram4 = {
+  name: '倒片机-溅射机搬运',
+  lanes: ['MES系统', 'AGV系统', 'OW', '倒片机', '溅射机'],
+  nodes: [
+    {id:'start',lane:-1,row:0,text:'开始',type:'start'},
+    {id:'n1',lane:0,row:1,text:'下发机台下料任务',type:'process'},
+    {id:'n2',lane:1,row:2,text:'调度OW去倒片机',type:'process'},
+    {id:'n3',lane:2,row:3,text:'前往倒片机',type:'process'},
+    {id:'n4',lane:2,row:4,text:'到达倒片机位置',type:'process'},
+    {id:'e1',lane:2,row:5,text:'OW发起取放料请求',type:'process'},
+    {id:'d1',lane:3,row:6,text:'倒片机通过E84反馈是否能取放料?',type:'decision'},
+    {id:'n7',lane:0,row:7,text:'收到异常上报，等待人工处理',type:'error'},
+    {id:'n9',lane:2,row:8,text:'把料从倒片机上取下',type:'process'},
+    {id:'n10',lane:1,row:9,text:'调度OW去溅射机台放料',type:'process'},
+    {id:'n11',lane:2,row:10,text:'前往溅射机台',type:'process'},
+    {id:'n12',lane:2,row:11,text:'到达溅射机台位置',type:'process'},
+    {id:'e2',lane:2,row:12,text:'OW发起取放料请求',type:'process'},
+    {id:'d2',lane:4,row:13,text:'溅射机台通过E84反馈是否能取放料?',type:'decision'},
+    {id:'n15',lane:0,row:14,text:'收到异常上报，等待人工处理',type:'error'},
+    {id:'n17',lane:2,row:15,text:'把料放到溅射机台上',type:'process'},

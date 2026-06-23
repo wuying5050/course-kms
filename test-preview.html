@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试预览 - 储位信息来源</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            color: #333;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        
+        .success-box {
+            background: #27ae60;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .success-icon {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .link-button {
+            background: #3498db;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: 2px solid #3498db;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .link-button:hover {
+            background: white;
+            color: #3498db;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .link-button.secondary {
+            background: #9b59b6;
+            border-color: #9b59b6;
+        }
+        
+        .link-button.secondary:hover {
+            background: white;
+            color: #9b59b6;
+            box-shadow: 0 10px 20px rgba(155, 89, 182, 0.3);
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .info-box h3 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature h4 {
+            color: #3498db;
+            margin-top: 0;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .links {
+                flex-direction: column;
+            }
+            
+            .link-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>储位信息来源系统</h1>
+        <p class="subtitle">基于原图"储位来源.png"的网页复刻版本</p>
+        
+        <div class="success-box">
+            <span class="success-icon">✓</span>
+            <span>网页创建成功！图片已复制到项目目录</span>
+        </div>
+        
+        <div class="links">
+            <a href="storage-source.html" class="link-button">
+                <span>查看复刻网页</span>
+            </a>
+            <a href="storage-source.png" class="link-button secondary">
+                <span>查看原图</span>
+            </a>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <h4>响应式设计</h4>
+                <p>适配各种设备屏幕，从手机到桌面电脑</p>
+            </div>
+            <div class="feature">
+                <h4>数据可视化</h4>
+                <p>清晰的图表和表格展示储位信息</p>
+            </div>
+            <div class="feature">
+                <h4>交互功能</h4>
+                <p>点击效果、悬停动画等交互体验</p>
+            </div>
+            <div class="feature">
+                <h4>现代化UI</h4>
+                <p>采用卡片式布局和渐变色彩设计</p>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h3>项目详情</h3>
+            <p><strong>原图文件：</strong> D:\Youibot\储位来源.png</p>
+            <p><strong>复制到：</strong> d:\TraeTeam\test0420\storage-source.png</p>
+            <p><strong>网页文件：</strong> storage-source.html</p>
+            <p><strong>创建时间：</strong> 2024年3月15日</p>
+            <p><strong>技术栈：</strong> HTML5, CSS3, JavaScript (原生)</p>
+        </div>
+        
+        <div style="margin-top: 30px; color: #7f8c8d; font-size: 0.9em;">
+            <p>点击上方按钮查看完整的储位信息来源系统网页</p>
+        </div>
+    </div>
+    
+    <script>
+        // 添加简单的动画效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const features = document.querySelectorAll('.feature');
+            features.forEach((feature, index) => {
+                feature.style.opacity = '0';
+                feature.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    feature.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    feature.style.opacity = '1';
+                    feature.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+            
+            // 更新创建时间
+            const now = new Date();
+            const timeElement = document.querySelector('.info-box p:nth-child(4)');
+            timeElement.innerHTML = `<strong>创建时间：</strong> ${now.toLocaleString('zh-CN')}`;
+        });
+    </script>
+</body>
+</html>

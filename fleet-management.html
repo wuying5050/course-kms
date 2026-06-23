@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YOUIIFLEET - 事件列表</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #f0f2f5;
+      overflow: hidden;
+    }
+
+    /* 顶部导航栏 */
+    .top-header {
+      height: 48px;
+      background: #333;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      color: #fff;
+    }
+
+    .logo {
+      font-size: 16px;
+      font-weight: bold;
+      margin-right: 32px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo i {
+      font-size: 20px;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 0;
+      flex: 1;
+    }
+
+    .top-nav-item {
+      padding: 0 20px;
+      height: 48px;
+      line-height: 48px;
+      cursor: pointer;
+      color: #ccc;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-nav-item:hover {
+      color: #fff;
+    }
+
+    .top-nav-item.active {
+      background: #e8743b;
+      color: #fff;
+    }
+
+    .top-nav-item i {
+      font-size: 16px;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .top-right i {
+      font-size: 18px;
+      cursor: pointer;
+      color: #ccc;
+    }
+
+    .top-right i:hover {
+      color: #fff;
+    }
+
+    /* 主体布局 */
+    .main-container {
+      display: flex;
+      height: calc(100vh - 48px);
+    }
+
+    /* 左侧菜单 */
+    .sidebar {
+      width: 180px;
+      background: #fff;
+      border-right: 1px solid #e8e8e8;
+      overflow-y: auto;
+    }
+
+    .menu-group {
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .menu-title {
+      padding: 12px 16px;
+      color: #333;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .menu-title i:first-child {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .menu-title .arrow {
+      margin-left: auto;
+      font-size: 12px;
+      transition: transform 0.2s;
+    }
+
+    .menu-group.expanded .arrow {
+      transform: rotate(90deg);
+    }
+
+    .menu-items {
+      display: none;
+    }
+
+    .menu-group.expanded .menu-items {
+      display: block;
+    }
+
+    .menu-item {
+      padding: 10px 16px 10px 44px;
+      cursor: pointer;
+      color: #333;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .menu-item:hover {
+      color: #e8743b;
+      background: #fff7f2;
+    }
+
+    .menu-item.active {
+      color: #e8743b;
+      background: #fff7f2;
+    }
+
+    .menu-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #e8743b;
+    }
+
+    /* 右侧内容区 */
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 面包屑 */
+    .breadcrumb {
+      padding: 12px 20px;
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      font-size: 12px;
+      color: #333;
+    }
+
+    .breadcrumb span {
+      cursor: pointer;
+    }
+
+    .breadcrumb span:hover {
+      color: #e8743b;
+    }
+
+    .breadcrumb .sep {
+      margin: 0 6px;
+      color: #ccc;
+    }
+
+    /* 搜索栏 */
+    .search-bar {
+      padding: 16px 20px;
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-input {
+      width: 160px;
+      height: 32px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: #e8743b;
+    }
+
+    .search-select {
+      width: 140px;
+      height: 32px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: #333;
+      outline: none;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .search-btns {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      padding: 6px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      border-color: #e8743b;
+      color: #e8743b;
+    }
+
+    /* 表格区域 */
+    .table-container {
+      flex: 1;
+      overflow: auto;
+      padding: 0 20px;
+      background: #fff;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      background: #fafafa;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 1px solid #e8e8e8;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .data-table th:hover {
+      background: #f0f0f0;
+    }
+
+    .data-table th .sort-icon {
+      margin-left: 4px;
+      color: #ccc;
+      font-size: 12px;
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #222;
+    }
+
+    .data-table tr:hover td {
+      background: #fafafa;
+    }
+
+    .checkbox {
+      width: 16px;
+      height: 16px;
+      border: 1px solid #d9d9d9;
+      border-radius: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .checkbox:hover {
+      border-color: #e8743b;
+    }
+
+    .checkbox.checked {
+      background: #e8743b;
+      border-color: #e8743b;
+      color: #fff;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .tag-orange {
+      background: #fff7e6;
+      color: #fa8c16;
+      border: 1px solid #ffd591;
+    }
+
+    .tag-green {
+      background: #f6ffed;
+      color: #52c41a;
+      border: 1px solid #b7eb8f;
+    }
+
+    .tag-blue {
+      background: #e6f7ff;
+      color: #1890ff;
+      border: 1px solid #91d5ff;
+    }
+
+    .tag-red {
+      background: #fff1f0;
+      color: #f5222d;
+      border: 1px solid #ffa39e;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      color: #e8743b;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .action-btn:hover {
+      opacity: 0.7;
+    }
+
+    /* 底部工具栏 */
+    .bottom-bar {
+      padding: 12px 20px;
+      background: #fff;
+      border-top: 1px solid #e8e8e8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bottom-left {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      padding: 6px 16px;
+      background: #e8743b;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #d4632e;
+    }
+
+    .btn-default {
+      padding: 6px 16px;
+      background: #fff;
+      color: #333;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-default:hover {
+      border-color: #e8743b;
+      color: #e8743b;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pagination-info {
+      color: #333;
+      font-size: 13px;
+    }
+
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid #d9d9d9;
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .page-btn:hover {
+      border-color: #e8743b;
+      color: #e8743b;
+    }
+
+    .page-btn.active {
+      background: #e8743b;
+      border-color: #e8743b;
+      color: #fff;
+    }
+
+    .page-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .page-size {
+      height: 32px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 0 8px;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+    }
+
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #999;
+    }
+
+    /* 抽屉遮罩 */
+    .drawer-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .drawer-mask.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* 抽屉 */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -480px;
+      width: 480px;
+      height: 100vh;
+      background: #fff;
+      z-index: 1001;
+      box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.show {
+      right: 0;
+    }
+
+    .drawer-header {
+      height: 56px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e8e8e8;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.2s;
+      color: #666;
+    }
+
+    .drawer-close:hover {
+      background: #f5f5f5;
+    }
+
+    .drawer-close i {
+      font-size: 20px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .drawer-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e8e8e8;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .form-item {
+      margin-bottom: 20px;
+    }
+
+    .form-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .form-label.required::before {
+      content: '*';
+      color: #ff4d4f;
+      margin-right: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 36px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: #e8743b;
+    }
+
+    .form-select {
+      width: 100%;
+      height: 36px;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: #333;
+      outline: none;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      border-color: #e8743b;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 22px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.3s;
+      border-radius: 22px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .switch-slider {
+      background-color: #e8743b;
+    }
+
+    .switch input:checked + .switch-slider:before {
+      transform: translateX(22px);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .form-col {
+      flex: 1;
+    }
+
+    .date-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .interval-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .interval-input input {
+      width: 120px;
+    }
+
+    .btn-drawer-primary {
+      padding: 8px 20px;
+      background: #e8743b;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .btn-drawer-primary:hover {
+      background: #d4632e;
+    }
+
+    .btn-drawer-default {
+      padding: 8px 20px;
+      background: #fff;
+      color: #333;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .btn-drawer-default:hover {
+      border-color: #e8743b;
+      color: #e8743b;
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="top-header">
+    <div class="logo">
+      <i class="ri-truck-line"></i>
+      YOUIIFLEET
+    </div>
+    <nav class="top-nav">
+      <div class="top-nav-item">
+        <i class="ri-dashboard-line"></i>
+        监控中心
+      </div>
+      <div class="top-nav-item active">
+        <i class="ri-settings-3-line"></i>
+        运维配置
+      </div>
+      <div class="top-nav-item">
+        <i class="ri-bar-chart-2-line"></i>
+        统计报表
+      </div>
+    </nav>
+    <div class="top-right">
+      <i class="ri-earth-line"></i>
+      <i class="ri-user-settings-line"></i>
+    </div>
+  </header>
+
+  <!-- 主体 -->
+  <div class="main-container">
+    <!-- 左侧菜单 -->
+    <aside class="sidebar">
+      <div class="menu-group expanded">
+        <div class="menu-title" onclick="toggleMenu(this)">
+          <i class="ri-task-line"></i>
+          <span>任务管理</span>
+          <i class="ri-arrow-right-s-line arrow"></i>
+        </div>
+        <div class="menu-items">
+          <div class="menu-item">任务列表</div>
+          <div class="menu-item">任务流程</div>
+          <div class="menu-item active">事件列表</div>
+          <div class="menu-item">机器人管理</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title" onclick="toggleMenu(this)">
+          <i class="ri-map-2-line"></i>
+          <span>地图管理</span>
+          <i class="ri-arrow-right-s-line arrow"></i>
+        </div>
+        <div class="menu-items">
+          <div class="menu-item">地图列表</div>
+          <div class="menu-item">点位管理</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title" onclick="toggleMenu(this)">
+          <i class="ri-archive-line"></i>
+          <span>库位管理</span>
+          <i class="ri-arrow-right-s-line arrow"></i>
+        </div>
+        <div class="menu-items">
+          <div class="menu-item">库位列表</div>
+          <div class="menu-item">库位组</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title" onclick="toggleMenu(this)">
+          <i class="ri-notification-3-line"></i>
+          <span>通知管理</span>
+          <i class="ri-arrow-right-s-line arrow"></i>
+        </div>
+        <div class="menu-items">
+          <div class="menu-item">通知列表</div>
+          <div class="menu-item">通知模板</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title" onclick="toggleMenu(this)">
+          <i class="ri-file-list-3-line"></i>
+          <span>系统日志</span>
+          <i class="ri-arrow-right-s-line arrow"></i>
+        </div>
+        <div class="menu-items">
+          <div class="menu-item">操作日志</div>
+          <div class="menu-item">系统日志</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title" onclick="toggleMenu(this)">
+          <i class="ri-server-line"></i>
+          <span>设备管理</span>
+          <i class="ri-arrow-right-s-line arrow"></i>
+        </div>
+        <div class="menu-items">
+          <div class="menu-item">设备列表</div>
+          <div class="menu-item">设备类型</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title" onclick="toggleMenu(this)">
+          <i class="ri-settings-line"></i>
+          <span>系统设置</span>
+          <i class="ri-arrow-right-s-line arrow"></i>
+        </div>
+        <div class="menu-items">
+          <div class="menu-item">基础设置</div>
+          <div class="menu-item">权限管理</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧内容 -->
+    <main class="content-area">
+      <!-- 面包屑 -->
+      <div class="breadcrumb">
+        <span>运维配置</span>
+        <span class="sep">&gt;</span>
+        <span>任务管理</span>
+        <span class="sep">&gt;</span>
+        <span style="color: #999;">事件列表</span>
+      </div>
+
+      <!-- 搜索栏 -->
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="编码">
+        <input type="text" class="search-input" placeholder="名称">
+        <select class="search-select">
+          <option value="">类型</option>
+          <option value="timer">定时事件</option>
+          <option value="robot">机器人异常事件</option>
+          <option value="task">任务完成事件</option>
+        </select>
+        <select class="search-select">
+          <option value="">允许重复</option>
+          <option value="yes">允许</option>
+          <option value="no">不允许</option>
+        </select>
+        <div class="search-btns">
+          <button class="btn-icon" onclick="refreshData()">
+            <i class="ri-refresh-line"></i>
+            刷新
+          </button>
+          <button class="btn-icon">
+            <i class="ri-settings-3-line"></i>
+            搜索设置
+          </button>
+          <button class="btn-icon">
+            <i class="ri-list-check"></i>
+            列表设置
+          </button>
+        </div>
+      </div>
+
+      <!-- 表格 -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 40px;">
+                <span class="checkbox" onclick="toggleSelectAll(this)">
+                  <i class="ri-check-line" style="font-size: 12px; display: none;"></i>
+                </span>
+              </th>
+              <th>编码 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th>名称 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th>类型 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th>允许重复 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th>启用状态 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th>异常信息</th>
+              <th>任务</th>
+              <th>创建人 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th>创建时间 <i class="ri-arrow-up-down-line sort-icon"></i></th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td>
+                <span class="checkbox" onclick="toggleCheckbox(this)">
+                  <i class="ri-check-line" style="font-size: 12px; display: none;"></i>
+                </span>
+              </td>
+              <td>test0430</td>
+              <td>异常触发任务</td>
+              <td><span class="tag tag-orange">定时事件</span></td>
+              <td>允许</td>
+              <td><span class="tag tag-green">启用</span></td>
+              <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">新增任务失败，使用了未发布的任务流程 [TaskFlow110]</td>
+              <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">老化测试老化测试老化测试老化测试</td>
+              <td>SuperAdmin</td>
+              <td>2026-04-30 10:32:1</td>
+              <td>
+                <div class="action-btns">
+                  <span class="action-btn">编辑</span>
+                  <span class="action-btn">复制</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="checkbox" onclick="toggleCheckbox(this)">
+                  <i class="ri-check-line" style="font-size: 12px; display: none;"></i>
+                </span>
+              </td>
+              <td>stopCopy</td>
+              <td>急停报错Copy</td>
+              <td><span class="tag tag-blue">机器人异常事件</span></td>
+              <td>允许</td>
+              <td><span class="tag tag-green">启用</span></td>
+              <td>-</td>
+              <td>-</td>
+              <td>SuperAdmin</td>
+              <td>2026-04-29 19:56:4</td>
+              <td>
+                <div class="action-btns">
+                  <span class="action-btn">编辑</span>
+                  <span class="action-btn">复制</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="checkbox" onclick="toggleCheckbox(this)">
+                  <i class="ri-check-line" style="font-size: 12px; display: none;"></i>
+                </span>
+              </td>
+              <td>stop</td>
+              <td>急停报错</td>
+              <td><span class="tag tag-blue">机器人异常事件</span></td>
+              <td>允许</td>
+              <td><span class="tag tag-green">启用</span></td>
+              <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">新增任务失败，使用了未发布的任务流程 [TaskFlow106]</td>
+              <td>异常事件触发</td>
+              <td>SuperAdmin</td>
+              <td>2026-04-29 14:42:3</td>
+              <td>
+                <div class="action-btns">
+                  <span class="action-btn">编辑</span>
+                  <span class="action-btn">复制</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="checkbox" onclick="toggleCheckbox(this)">
+                  <i class="ri-check-line" style="font-size: 12px; display: none;"></i>
+                </span>
+              </td>
+              <td>P300_143</td>
+              <td>P300_143</td>
+              <td><span class="tag tag-orange">任务完成事件</span></td>
+              <td>允许</td>
+              <td><span class="tag tag-green">启用</span></td>
+              <td>-</td>
+              <td>缓停精调分段</td>
+              <td>Admin</td>
+              <td>2026-04-27 15:25:4</td>
+              <td>
+                <div class="action-btns">
+                  <span class="action-btn">编辑</span>
+                  <span class="action-btn">复制</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="checkbox" onclick="toggleCheckbox(this)">
+                  <i class="ri-check-line" style="font-size: 12px; display: none;"></i>
+                </span>
+              </td>
+              <td>laohua</td>
+              <td>laohua</td>
+              <td><span class="tag tag-orange">任务完成事件</span></td>
+              <td>允许</td>
+              <td><span class="tag tag-green">启用</span></td>
+              <td>-</td>
+              <td>老化测试（勿动！！！！）</td>
+              <td>SuperAdmin</td>
+              <td>2026-04-15 16:01:5</td>
+              <td>
+                <div class="action-btns">
+                  <span class="action-btn">编辑</span>
+                  <span class="action-btn">复制</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="checkbox" onclick="toggleCheckbox(this)">
+                  <i class="ri-check-line" style="font-size: 12px; display: none;"></i>
+                </span>
+              </td>
+              <td>test</td>
+              <td>test</td>
+              <td><span class="tag tag-orange">任务完成事件</span></td>
+              <td>允许</td>
+              <td><span class="tag tag-green">启用</span></td>
+              <td>-</td>
+              <td>缺陷验证</td>
+              <td>SuperAdmin</td>
+              <td>2026-04-15 15:54:2</td>
+              <td>
+                <div class="action-btns">
+                  <span class="action-btn">编辑</span>
+                  <span class="action-btn">复制</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 底部工具栏 -->
+      <div class="bottom-bar">
+        <div class="bottom-left">
+          <button class="btn-primary" onclick="openDrawer()">
+            <i class="ri-add-line"></i>
+            新增
+          </button>
+          <button class="btn-default">
+            <i class="ri-delete-bin-line"></i>
+            删除
+          </button>
+          <button class="btn-default">
+            <i class="ri-upload-2-line"></i>
+            批量导入
+          </button>
+          <button class="btn-default">
+            <i class="ri-download-2-line"></i>
+            批量导出
+          </button>
+          <button class="btn-default">
+            <i class="ri-forbid-line"></i>
+            禁用
+          </button>
+          <button class="btn-default">
+            <i class="ri-play-circle-line"></i>
+            启用
+          </button>
+        </div>
+        <div class="pagination">
+          <span class="pagination-info">共 6 条</span>
+          <button class="page-btn" disabled>
+            <i class="ri-arrow-left-s-line"></i>
+          </button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn" disabled>
+            <i class="ri-arrow-right-s-line"></i>
+          </button>
+          <select class="page-size">
+            <option>50 条/页</option>
+            <option>20 条/页</option>
+            <option>10 条/页</option>
+          </select>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 抽屉遮罩 -->
+  <div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
+
+  <!-- 抽屉 -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <span class="drawer-title">新增</span>
+      <div class="drawer-close" onclick="closeDrawer()">
+        <i class="ri-close-line"></i>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-item">
+        <label class="form-label required">编码</label>
+        <input type="text" class="form-input" placeholder="请输入编码">
+      </div>
+      <div class="form-item">
+        <label class="form-label required">名称</label>
+        <input type="text" class="form-input" placeholder="请输入名称">
+      </div>
+      <div class="form-item">
+        <label class="form-label">允许重复</label>
+        <label class="switch">
+          <input type="checkbox" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <div class="form-item">
+        <label class="form-label">启用状态</label>
+        <label class="switch">
+          <input type="checkbox" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <div class="form-item">
+        <label class="form-label">事件类型</label>
+        <select class="form-select" id="eventTypeSelect" onchange="toggleEventTypeFields()">
+          <option value="timer">定时事件</option>
+          <option value="robot">机器人异常事件</option>
+          <option value="task">任务完成事件</option>
+        </select>
+      </div>
+      <!-- 定时事件字段 -->
+      <div id="timerFields">
+        <div class="form-item">
+          <label class="form-label">生效日期</label>
+          <div class="date-range">
+            <input type="date" class="form-input" value="2026-04-30">
+            <span>-</span>
+            <input type="date" class="form-input" value="2026-05-01">
+          </div>
+        </div>
+        <div class="form-item">
+          <label class="form-label">生效时间</label>
+          <div class="time-range">
+            <input type="time" class="form-input" value="00:00">
+            <span>-</span>
+            <input type="time" class="form-input" value="23:59">
+          </div>
+        </div>
+        <div class="form-item">
+          <label class="form-label">间隔</label>
+          <div class="interval-input">
+            <input type="number" class="form-input" value="100" min="1">
+            <span>秒</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-item">
+        <label class="form-label required">任务</label>
+        <select class="form-select">
+          <option value="">请选择任务</option>
+          <option value="1">老化测试老化测试老化测试老化测试</option>
+          <option value="2">缓停精调分段</option>
+          <option value="3">老化测试（勿动！！！！）</option>
+          <option value="4">缺陷验证</option>
+          <option value="5">异常事件触发</option>
+        </select>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn-drawer-default" onclick="closeDrawer()">取消</button>
+      <button class="btn-drawer-primary">提交</button>
+    </div>
+  </div>
+
+  <script>
+    // 打开抽屉
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('show');
+      document.getElementById('drawerMask').classList.add('show');
+    }
+
+    // 关闭抽屉
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('show');
+      document.getElementById('drawerMask').classList.remove('show');
+    }
+
+    // 切换事件类型字段显示
+    function toggleEventTypeFields() {
+      const eventType = document.getElementById('eventTypeSelect').value;
+      const timerFields = document.getElementById('timerFields');
+      if (eventType === 'timer') {
+        timerFields.style.display = 'block';
+      } else {
+        timerFields.style.display = 'none';
+      }
+    }
+
+    // 初始化时调用一次
+    document.addEventListener('DOMContentLoaded', function() {
+      toggleEventTypeFields();
+    });
+
+    // 菜单展开/收起
+    function toggleMenu(element) {
+      const group = element.parentElement;
+      group.classList.toggle('expanded');
+    }
+
+    // 复选框切换
+    function toggleCheckbox(element) {
+      element.classList.toggle('checked');
+      const icon = element.querySelector('i');
+      icon.style.display = element.classList.contains('checked') ? 'block' : 'none';
+    }
+
+    // 全选/取消全选
+    function toggleSelectAll(element) {
+      const isChecked = element.classList.contains('checked');
+      const allCheckboxes = document.querySelectorAll('.data-table tbody .checkbox');
+      allCheckboxes.forEach(cb => {
+        if (isChecked) {
+          cb.classList.remove('checked');
+          cb.querySelector('i').style.display = 'none';
+        } else {
+          cb.classList.add('checked');
+          cb.querySelector('i').style.display = 'block';
+        }
+      });
+      toggleCheckbox(element);
+    }
+
+    // 刷新数据（模拟）
+    function refreshData() {
+      const btn = document.querySelector('.search-btns .btn-icon');
+      const icon = btn.querySelector('i');
+      icon.classList.add('ri-spin');
+      setTimeout(() => {
+        icon.classList.remove('ri-spin');
+      }, 1000);
+    }
+
+    // 顶部导航切换
+    document.querySelectorAll('.top-nav-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.top-nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // 菜单项点击
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // 排序功能
+    document.querySelectorAll('.data-table th').forEach(th => {
+      th.addEventListener('click', function() {
+        const icon = this.querySelector('.sort-icon');
+        if (icon) {
+          document.querySelectorAll('.sort-icon').forEach(i => i.className = 'ri-arrow-up-down-line sort-icon');
+          if (icon.classList.contains('ri-arrow-up-down-line')) {
+            icon.className = 'ri-arrow-up-line sort-icon';
+          } else if (icon.classList.contains('ri-arrow-up-line')) {
+            icon.className = 'ri-arrow-down-line sort-icon';
+          } else {
+            icon.className = 'ri-arrow-up-down-line sort-icon';
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

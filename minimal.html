@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>储位来源图片</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f8f9fa;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin: 20px 0;
+        }
+        
+        .image-container {
+            max-width: 1000px;
+            margin: 0 auto 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+        }
+        
+        .info {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .source-select {
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        
+        .selected {
+            font-size: 14px;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <h1>储位来源图片</h1>
+    
+    <div class="image-container">
+        <img src="storage-source.png" alt="储位来源">
+        <div class="info">
+            原图：D:\Youibot\储位来源.png
+        </div>
+    </div>
+    
+    <div class="source-select">
+        <select id="source">
+            <option>WMS系统</option>
+            <option>ERP系统</option>
+            <option>MES系统</option>
+            <option>传感器</option>
+            <option>人工录入</option>
+            <option>Pilot单机系统</option>
+        </select>
+        <div class="selected" id="display">
+            已选择：WMS系统
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('source').addEventListener('change', function() {
+            document.getElementById('display').textContent = '已选择：' + this.value;
+        });
+    </script>
+</body>
+</html>

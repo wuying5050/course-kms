@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KMS v3.0 第一批 - UI原型预览</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+background: #F5F3FF;
+color: #1E293B;
+line-height: 1.6;
+}
+
+.prototype-container {
+max-width: 1200px;
+margin: 0 auto;
+padding: 40px 20px;
+}
+
+.prototype-header {
+text-align: center;
+margin-bottom: 60px;
+padding: 40px;
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+border-radius: 20px;
+color: white;
+box-shadow: 0 20px 60px rgba(139, 92, 246, 0.3);
+}
+
+.prototype-header h1 {
+font-size: 42px;
+font-weight: 800;
+margin-bottom: 12px;
+letter-spacing: -1px;
+}
+
+.prototype-header p {
+font-size: 18px;
+opacity: 0.9;
+}
+
+.section-title {
+font-size: 28px;
+font-weight: 700;
+margin-bottom: 24px;
+color: #7C3AED;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.section-title i {
+font-size: 32px;
+}
+
+.prototype-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+gap: 40px;
+margin-bottom: 60px;
+}
+
+.prototype-card {
+background: white;
+border-radius: 16px;
+overflow: hidden;
+box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+border: 1px solid #E2E8F0;
+transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.prototype-card:hover {
+transform: translateY(-4px);
+box-shadow: 0 12px 40px rgba(139, 92, 246, 0.15);
+}
+
+.card-header {
+background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+padding: 16px 24px;
+border-bottom: 1px solid #E2E8F0;
+font-weight: 600;
+font-size: 15px;
+color: #7C3AED;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.card-body {
+padding: 24px;
+min-height: 400px;
+position: relative;
+}
+
+/* ===== 登录页面原型 ===== */
+.login-prototype {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+min-height: 500px;
+background: linear-gradient(180deg, #FAFAFE 0%, #F5F3FF 100%);
+padding: 40px;
+}
+
+.login-logo {
+width: 80px;
+height: 80px;
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+border-radius: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 36px;
+color: white;
+margin-bottom: 24px;
+box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+}
+
+.login-title {
+font-size: 26px;
+font-weight: 700;
+margin-bottom: 8px;
+color: #1E293B;
+}
+
+.login-subtitle {
+font-size: 14px;
+color: #94A3B8;
+margin-bottom: 32px;
+}
+
+.login-form {
+width: 100%;
+max-width: 360px;
+}
+
+.form-group {
+margin-bottom: 20px;
+}
+
+.form-label {
+display: block;
+font-size: 13px;
+font-weight: 600;
+color: #475569;
+margin-bottom: 8px;
+}
+
+.form-input {
+width: 100%;
+padding: 12px 16px;
+border: 2px solid #E2E8F0;
+border-radius: 10px;
+font-size: 14px;
+transition: all 0.25s ease;
+outline: none;
+background: white;
+}
+
+.form-input:focus {
+border-color: #8B5CF6;
+box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+}
+
+.form-input.error {
+border-color: #EF4444;
+animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+25% { transform: translateX(-8px); }
+75% { transform: translateX(8px); }
+}
+
+.password-wrapper {
+position: relative;
+}
+
+.password-toggle {
+position: absolute;
+right: 14px;
+top: 50%;
+transform: translateY(-50%);
+background: none;
+border: none;
+color: #94A3B8;
+cursor: pointer;
+font-size: 16px;
+padding: 4px;
+}
+
+.remember-row {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-bottom: 24px;
+}
+
+.remember-checkbox {
+width: 18px;
+height: 18px;
+border: 2px solid #E2E8F0;
+border-radius: 5px;
+cursor: pointer;
+accent-color: #8B5CF6;
+}
+
+.remember-label {
+font-size: 13px;
+color: #475569;
+cursor: pointer;
+}
+
+.login-btn {
+width: 100%;
+padding: 14px;
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+color: white;
+border: none;
+border-radius: 10px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.25s ease;
+box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+}
+
+.login-btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 6px 24px rgba(139, 92, 246, 0.4);
+}
+
+.login-btn:active {
+transform: translateY(0);
+}
+
+.error-msg {
+background: #FEF2F2;
+border: 1px solid #FECACA;
+color: #DC2626;
+padding: 10px 14px;
+border-radius: 8px;
+font-size: 13px;
+margin-top: 16px;
+display: none;
+animation: slideDown 0.3s ease;
+}
+
+.error-msg.show {
+display: block;
+}
+
+@keyframes slideDown {
+from { opacity: 0; transform: translateY(-10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 用户菜单原型 ===== */
+.usermenu-prototype {
+background: linear-gradient(135deg, #667EEA 0%, #7C3AED 100%);
+padding: 20px 30px;
+display: flex;
+justify-content: flex-end;
+align-items: center;
+min-height: 120px;
+position: relative;
+}
+
+.avatar-trigger {
+width: 44px;
+height: 44px;
+border-radius: 50%;
+overflow: hidden;
+cursor: pointer;
+border: 3px solid rgba(255,255,255,0.3);
+transition: all 0.25s ease;
+position: relative;
+z-index: 10;
+}
+
+.avatar-trigger:hover {
+transform: scale(1.08);
+border-color: white;
+}
+
+.avatar-trigger svg {
+width: 100%;
+height: 100%;
+}
+
+.dropdown-menu {
+position: absolute;
+top: 90px;
+right: 30px;
+background: white;
+border-radius: 12px;
+box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+min-width: 220px;
+overflow: hidden;
+z-index: 100;
+animation: dropIn 0.25s ease;
+}
+
+@keyframes dropIn {
+from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dropdown-header {
+padding: 16px 20px;
+border-bottom: 1px solid #E2E8F0;
+background: #F8FAFC;
+}
+
+.dropdown-user-name {
+font-weight: 700;
+font-size: 15px;
+color: #1E293B;
+}
+
+.dropdown-user-email {
+font-size: 12px;
+color: #94A3B8;
+margin-top: 2px;
+}
+
+.dropdown-item {
+padding: 12px 20px;
+display: flex;
+align-items: center;
+gap: 12px;
+cursor: pointer;
+transition: background 0.15s ease;
+font-size: 14px;
+color: #475569;
+}
+
+.dropdown-item:hover {
+background: #F8FAFC;
+}
+
+.dropdown-item i {
+width: 18px;
+text-align: center;
+color: #7C3AED;
+}
+
+.dropdown-divider {
+height: 1px;
+background: #E2E8F0;
+margin: 4px 0;
+}
+
+.logout-item:hover {
+background: #FEF2F2;
+color: #DC2626;
+}
+
+.logout-item:hover i {
+color: #DC2626;
+}
+
+/* ===== 附件面板原型 ===== */
+.attachment-prototype {
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+
+.attachment-toolbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 16px;
+background: #F8FAFC;
+border: 1px dashed #D1D5DB;
+border-radius: 10px;
+}
+
+.attachment-count {
+font-size: 13px;
+color: #64748B;
+font-weight: 500;
+}
+
+.upload-btn-small {
+padding: 8px 16px;
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+color: white;
+border: none;
+border-radius: 8px;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 6px;
+transition: all 0.2s ease;
+}
+
+.upload-btn-small:hover {
+transform: translateY(-1px);
+box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.file-card {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 14px 18px;
+background: white;
+border: 1px solid #E2E8F0;
+border-radius: 10px;
+transition: all 0.2s ease;
+}
+
+.file-card:hover {
+border-color: #C4B5FD;
+box-shadow: 0 4px 12px rgba(139, 92, 246, 0.08);
+}
+
+.file-icon {
+width: 44px;
+height: 44px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 20px;
+flex-shrink: 0;
+}
+
+.file-icon.pdf { background: #FEF2F2; color: #DC2626; }
+.file-icon.image { background: #ECFDF5; color: #059669; }
+.file-icon.word { background: #EFF6FF; color: #2563EB; }
+.file-icon.ppt { background: #FFFBEB; color: #D97706; }
+.file-icon.excel { background: #ECFDF5; color: #059669; }
+
+.file-info {
+flex: 1;
+min-width: 0;
+}
+
+.file-name {
+font-size: 14px;
+font-weight: 600;
+color: #1E293B;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.file-meta {
+font-size: 12px;
+color: #94A3B8;
+margin-top: 2px;
+display: flex;
+gap: 12px;
+}
+
+.file-actions {
+display: flex;
+gap: 6px;
+opacity: 0;
+transition: opacity 0.2s ease;
+}
+
+.file-card:hover .file-actions {
+opacity: 1;
+}
+
+.file-action-btn {
+width: 32px;
+height: 32px;
+border: 1px solid #E2E8F0;
+border-radius: 6px;
+background: white;
+color: #64748B;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 13px;
+transition: all 0.15s ease;
+}
+
+.file-action-btn:hover {
+background: #F8FAFC;
+border-color: #CBD5E1;
+}
+
+.file-action-btn.delete:hover {
+background: #FEF2F2;
+border-color: #FECACA;
+color: #DC2626;
+}
+
+.empty-attachment {
+border: 2px dashed #D1D5DB;
+border-radius: 12px;
+padding: 40px;
+text-align: center;
+color: #94A3B8;
+}
+
+.empty-attachment i {
+font-size: 40px;
+margin-bottom: 12px;
+display: block;
+opacity: 0.4;
+}
+
+.empty-attachment p {
+font-size: 14px;
+}
+
+/* ===== 文件总结模块原型 ===== */
+.summarizer-prototype {
+display: flex;
+flex-direction: column;
+gap: 20px;
+}
+
+.mode-selector {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+}
+
+.mode-option {
+padding: 10px 18px;
+border: 2px solid #E2E8F0;
+border-radius: 10px;
+background: white;
+cursor: pointer;
+font-size: 13px;
+font-weight: 500;
+color: #475569;
+transition: all 0.2s ease;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.mode-option:hover {
+border-color: #C4B5FD;
+background: #F5F3FF;
+}
+
+.mode-option.active {
+border-color: #8B5CF6;
+background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+color: #7C3AED;
+font-weight: 600;
+box-shadow: 0 2px 8px rgba(139, 92, 246, 0.15);
+}
+
+.mode-option i {
+font-size: 15px;
+}
+
+.upload-zone-sum {
+border: 2px dashed #D1D5DB;
+border-radius: 12px;
+padding: 36px;
+text-align: center;
+background: #FAFAFE;
+cursor: pointer;
+transition: all 0.2s ease;
+}
+
+.upload-zone-sum:hover {
+border-color: #8B5CF6;
+background: #F5F3FF;
+}
+
+.upload-zone-sum i {
+font-size: 36px;
+color: #C4B5FD;
+margin-bottom: 12px;
+display: block;
+}
+
+.upload-zone-sum p {
+font-size: 14px;
+color: #64748B;
+}
+
+.uploaded-file-badge {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+padding: 8px 16px;
+background: #ECFDF5;
+border: 1px solid #A7F3D0;
+border-radius: 20px;
+font-size: 13px;
+color: #059669;
+font-weight: 500;
+}
+
+.generate-btn {
+width: 100%;
+padding: 14px;
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+color: white;
+border: none;
+border-radius: 10px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.25s ease;
+}
+
+.generate-btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+}
+
+.result-area {
+background: #F8FAFC;
+border: 1px solid #E2E8F0;
+border-radius: 10px;
+padding: 20px;
+min-height: 150px;
+}
+
+.result-area h4 {
+font-size: 14px;
+color: #7C3AED;
+margin-bottom: 12px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.result-content {
+font-size: 14px;
+color: #475569;
+line-height: 1.8;
+}
+
+.transfer-actions {
+display: flex;
+gap: 10px;
+margin-top: 16px;
+}
+
+.transfer-btn {
+flex: 1;
+padding: 10px;
+border: 1px solid #E2E8F0;
+border-radius: 8px;
+background: white;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+transition: all 0.2s ease;
+color: #475569;
+}
+
+.transfer-btn:hover {
+border-color: #8B5CF6;
+color: #7C3AED;
+background: #F5F3FF;
+}
+
+.transfer-btn.primary {
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+color: white;
+border: none;
+}
+
+.transfer-btn.primary:hover {
+transform: translateY(-1px);
+box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+/* ===== 转存弹窗原型 ===== */
+.modal-overlay-prototype {
+position: absolute;
+inset: 0;
+background: rgba(15, 23, 42, 0.6);
+backdrop-filter: blur(4px);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 50;
+padding: 20px;
+}
+
+.modal-prototype {
+background: white;
+border-radius: 16px;
+width: 100%;
+max-width: 480px;
+box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+overflow: hidden;
+animation: modalIn 0.3s ease;
+}
+
+@keyframes modalIn {
+from { opacity: 0; transform: scale(0.95) translateY(20px); }
+to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header-proto {
+padding: 20px 24px;
+border-bottom: 1px solid #E2E8F0;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.modal-title-proto {
+font-size: 17px;
+font-weight: 700;
+color: #1E293B;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.modal-close-proto {
+width: 32px;
+height: 32px;
+border: none;
+background: #F1F5F9;
+border-radius: 8px;
+cursor: pointer;
+color: #64748B;
+font-size: 14px;
+transition: all 0.15s ease;
+}
+
+.modal-close-proto:hover {
+background: #FEF2F2;
+color: #DC2626;
+}
+
+.modal-body-proto {
+padding: 24px;
+}
+
+.target-tabs {
+display: flex;
+gap: 8px;
+margin-bottom: 20px;
+}
+
+.target-tab {
+flex: 1;
+padding: 10px;
+border: 2px solid #E2E8F0;
+border-radius: 8px;
+background: white;
+text-align: center;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s ease;
+color: #64748B;
+}
+
+.target-tab.active {
+border-color: #8B5CF6;
+background: #F5F3FF;
+color: #7C3AED;
+}
+
+.notebook-select-list {
+display: flex;
+flex-direction: column;
+gap: 10px;
+margin-bottom: 20px;
+}
+
+.nb-select-item-proto {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 14px 16px;
+border: 2px solid #E2E8F0;
+border-radius: 10px;
+cursor: pointer;
+transition: all 0.2s ease;
+background: white;
+}
+
+.nb-select-item-proto:hover {
+border-color: #C4B5FD;
+background: #F5F3FF;
+}
+
+.nb-select-item-proto.selected {
+border-color: #8B5CF6;
+background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+}
+
+.nb-icon-proto {
+width: 40px;
+height: 40px;
+border-radius: 10px;
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+color: white;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 16px;
+}
+
+.nb-info-proto {
+flex: 1;
+}
+
+.nb-info-proto strong {
+font-size: 14px;
+color: #1E293B;
+display: block;
+}
+
+.nb-info-proto span {
+font-size: 12px;
+color: #94A3B8;
+}
+
+.check-selected {
+width: 22px;
+height: 22px;
+border: 2px solid #E2E8F0;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+color: white;
+font-size: 12px;
+transition: all 0.2s ease;
+}
+
+.nb-select-item-proto.selected .check-selected {
+background: #8B5CF6;
+border-color: #8B5CF6;
+}
+
+.content-preview-proto {
+background: #F8FAFC;
+border: 1px solid #E2E8F0;
+border-radius: 8px;
+padding: 14px;
+font-size: 13px;
+color: #64748B;
+line-height: 1.6;
+max-height: 100px;
+overflow-y: auto;
+margin-bottom: 20px;
+}
+
+.modal-footer-proto {
+padding: 16px 24px;
+border-top: 1px solid #E2E8F0;
+display: flex;
+justify-content: flex-end;
+gap: 10px;
+background: #F8FAFC;
+}
+
+.btn-cancel-proto {
+padding: 10px 20px;
+border: 1px solid #E2E8F0;
+border-radius: 8px;
+background: white;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+color: #64748B;
+transition: all 0.15s ease;
+}
+
+.btn-cancel-proto:hover {
+background: #F8FAFC;
+}
+
+.btn-confirm-proto {
+padding: 10px 24px;
+background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+color: white;
+border: none;
+border-radius: 8px;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s ease;
+box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+}
+
+.btn-confirm-proto:hover {
+transform: translateY(-1px);
+box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35);
+}
+
+.footer-note {
+text-align: center;
+margin-top: 60px;
+padding: 30px;
+color: #94A3B8;
+font-size: 14px;
+border-top: 1px solid #E2E8F0;
+}
+
+.footer-note strong {
+color: #7C3AED;
+}
+</style>
+</head>
+<body>
+
+<div class="prototype-container">
+
+<!-- 页面标题 -->
+<div class="prototype-header">
+<h1><i class="fas fa-robot"></i> KMS v3.0 第一批</h1>
+<p>登录系统 · 笔记附件 · 文件总结 · 一键转存</p>
+</div>
+
+<!-- 功能1: 登录页面 -->
+<div class="section-title"><i class="fas fa-lock"></i> 1. 登录页面 (LoginPage)</div>
+<div class="prototype-grid">
+<div class="prototype-card">
+<div class="card-header"><i class="fas fa-eye"></i> 正常状态</div>
+<div class="card-body">
+<div class="login-prototype">
+<div class="login-logo"><i class="fas fa-robot"></i></div>
+<div class="login-title">欢迎回来</div>
+<p class="login-subtitle">请登录您的 KMS 账户</p>
+<form class="login-form" onsubmit="event.preventDefault();">
+<div class="form-group">
+<label class="form-label">账号</label>
+<input type="text" class="form-input" placeholder="请输入账号" value="wuying">
+</div>
+<div class="form-group">
+<label class="form-label">密码</label>
+<div class="password-wrapper">
+<input type="password" class="form-input" placeholder="请输入密码" value="••••••••••">
+<button type="button" class="password-toggle"><i class="fas fa-eye"></i></button>
+</div>
+</div>
+<div class="remember-row">
+<input type="checkbox" class="remember-checkbox" id="remember" checked>
+<label for="remember" class="remember-label">记住登录状态（7天免登录）</label>
+</div>
+<button type="submit" class="login-btn"><i class="fas fa-sign-in-alt"></i> 登录</button>
+<div class="error-msg"><i class="fas fa-exclamation-circle"></i> 密码错误，请重新输入</div>
+</form>
+</div>
+</div>
+</div>
+
+<div class="prototype-card">
+<div class="card-header"><i class="fas fa-exclamation-triangle"></i> 错误状态</div>
+<div class="card-body">
+<div class="login-prototype">
+<div class="login-logo"><i class="fas fa-robot"></i></div>
+<div class="login-title">欢迎回来</div>
+<p class="login-subtitle">请登录您的 KMS 账户</p>
+<form class="login-form" onsubmit="event.preventDefault();">
+<div class="form-group">
+<label class="form-label">账号</label>
+<input type="text" class="form-input error" placeholder="请输入账号" value="">
+</div>
+<div class="form-group">
+<label class="form-label">密码</label>
+<input type="password" class="form-input error" placeholder="请输入密码" value="">
+</div>
+<div class="remember-row">
+<input type="checkbox" class="remember-checkbox" id="remember2" checked>
+<label for="remember2" class="remember-label">记住登录状态（7天免登录）</label>
+</div>
+<button type="submit" class="login-btn"><i class="fas fa-sign-in-alt"></i> 登录</button>
+<div class="error-msg show"><i class="fas fa-exclamation-circle"></i> 请输入账号和密码</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 功能2: 用户菜单 -->
+<div class="section-title"><i class="fas fa-user-circle"></i> 2. 用户菜单下拉 (UserMenu)</div>
+<div class="prototype-grid">
+<div class="prototype-card">
+<div class="card-header"><i class="fas fa-chevron-down"></i> 展开状态</div>
+<div class="card-body" style="padding:0;">
+<div class="usermenu-prototype">
+<div class="avatar-trigger" onclick="toggleMenuDemo()">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="hairGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" style="stop-color:#A855F7"/>
+<stop offset="100%" style="stop-color:#7C3AED"/>
+</linearGradient>
+<linearGradient id="skinGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" style="stop-color:#FFE4D4"/>
+<stop offset="100%" style="stop-color:#FFCBA4"/>
+</linearGradient>
+</defs>
+<circle cx="50" cy="50" r="48" fill="#F8FAFC"/>
+<path d="M25 35 Q50 15 75 35 L78 55 Q76 65 70 68 L30 68 Q24 65 22 55 Z" fill="url(#hairGrad2)"/>
+<ellipse cx="50" cy="60" rx="26" ry="28" fill="url(#skinGrad2)"/>
+<circle cx="38" cy="56" r="3.5" fill="#333"/>
+<circle cx="62" cy="56" r="3.5" fill="#333"/>
+<path d="M45 66 Q50 71 55 66" stroke="#E57373" stroke-width="2" fill="none"/>
+<rect x="28" y="84" width="44" height="22" rx="4" fill="#1a1a1a"/>
+</svg>
+</div>
+<div class="dropdown-menu" id="demoMenu">
+<div class="dropdown-header">
+<div class="dropdown-user-name">wuying</div>
+<div class="dropdown-user-email">KMS 管理员</div>
+</div>
+<div class="dropdown-item"><i class="fas fa-user"></i> 个人设置</div>
+<div class="dropdown-item"><i class="fas fa-cog"></i> 系统设置</div>
+<div class="dropdown-divider"></div>
+<div class="dropdown-item logout-item"><i class="fas fa-right-from-bracket"></i> 退出登录</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 功能3: 附件面板 -->
+<div class="section-title"><i class="fas fa-paperclip"></i> 3. 笔记附件面板 (AttachmentPanel)</div>
+<div class="prototype-grid">
+<div class="prototype-card">
+<div class="card-header"><i class="fas fa-folder-open"></i> 有附件状态</div>
+<div class="card-body">
+<div class="attachment-prototype">
+<div class="attachment-toolbar">
+<span class="attachment-count"><i class="fas fa-paperclip"></i> 已添加 4 个附件</span>
+<button class="upload-btn-small"><i class="fas fa-plus"></i> 添加附件</button>
+</div>
+
+<div class="file-card">
+<div class="file-icon pdf"><i class="fas fa-file-pdf"></i></div>
+<div class="file-info">
+<div class="file-name">DH参数表_完整版.pdf</div>
+<div class="file-meta"><span>PDF</span><span>2.4 MB</span><span>2026-06-01</span></div>
+</div>
+<div class="file-actions">
+<button class="file-action-btn" title="预览"><i class="fas fa-eye"></i></button>
+<button class="file-action-btn" title="下载"><i class="fas fa-download"></i></button>
+<button class="file-action-btn delete" title="删除"><i class="fas fa-trash-can"></i></button>
+</div>
+</div>
+
+<div class="file-card">
+<div class="file-icon image"><i class="fas fa-image"></i></div>
+<div class="file-info">
+<div class="file-name">机器人机械臂示意图.png</div>
+<div class="file-meta"><span>图片</span><span>1.0 MB</span><span>2026-06-01</span></div>
+</div>
+<div class="file-actions">
+<button class="file-action-btn" title="预览"><i class="fas fa-eye"></i></button>
+<button class="file-action-btn" title="下载"><i class="fas fa-download"></i></button>
+<button class="file-action-btn delete" title="删除"><i class="fas fa-trash-can"></i></button>
+</div>
+</div>
+
+<div class="file-card">
+<div class="file-icon word"><i class="fas fa-file-word"></i></div>
+<div class="file-info">
+<div class="file-name">实验报告模板.docx</div>
+<div class="file-meta"><span>Word</span><span>856 KB</span><span>2026-05-30</span></div>
+</div>
+<div class="file-actions">
+<button class="file-action-btn" title="预览"><i class="fas fa-eye"></i></button>
+<button class="file-action-btn" title="下载"><i class="fas fa-download"></i></button>
+<button class="file-action-btn delete" title="删除"><i class="fas fa-trash-can"></i></button>
+</div>
+</div>
+
+<div class="file-card">
+<div class="file-icon ppt"><i class="fas fa-file-powerpoint"></i></div>
+<div class="file-info">
+<div class="file-name">课程汇报PPT.pptx</div>
+<div class="file-meta"><span>PPT</span><span>5.2 MB</span><span>2026-05-28</span></div>
+</div>
+<div class="file-actions">
+<button class="file-action-btn" title="预览"><i class="fas fa-eye"></i></button>
+<button class="file-action-btn" title="下载"><i class="fas fa-download"></i></button>
+<button class="file-action-btn delete" title="删除"><i class="fas fa-trash-can"></i></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="prototype-card">
+<div class="card-header"><i class="fas fa-folder-plus"></i> 空状态</div>
+<div class="card-body">
+<div class="attachment-prototype">
+<div class="empty-attachment">
+<i class="fas fa-cloud-upload-alt"></i>
+<p>拖拽文件到此处，或点击下方按钮上传</p>
+<p style="font-size:12px;margin-top:8px;color:#CBD5E1;">支持：JPG / PNG / PDF / Word / PPT / Excel（单文件≤10MB）</p>
+</div>
+<div style="text-align:center;margin-top:16px;">
+<button class="upload-btn-small" style="margin:0 auto;"><i class="fas fa-plus"></i> 选择文件</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 功能4: 文件总结模块 -->
+<div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> 4. 文件总结模块 (Summarizer)</div>
+<div class="prototype-grid">
+<div class="prototype-card">
+<div class="card-header"><i class="fas fa-play-circle"></i> 操作界面</div>
+<div class="card-body">
+<div class="summarizer-prototype">
+<div style="font-size:13px;font-weight:600;margin-bottom:8px;color:#475569;">选择总结模式：</div>
+<div class="mode-selector">
+<div class="mode-option active"><i class="fas fa-file-lines"></i> 摘要提取</div>
+<div class="mode-option"><i class="fas fa-list-ol"></i> 大纲生成</div>
+<div class="mode-option"><i class="fas fa-tags"></i> 关键词提取</div>
+<div class="mode-option"><i class="fa-solid fa-circle-question"></i> Q&A生成</div>
+</div>
+
+<div style="font-size:13px;font-weight:600;margin-bottom:8px;color:#475569;margin-top:16px;">上传文件：</div>
+<div class="upload-zone-sum">
+<i class="fas fa-file-arrow-up"></i>
+<p>点击选择或拖拽文件到此处</p>
+<p style="font-size:12px;margin-top:4px;">支持 PDF / Word / PPT / Excel</p>
+</div>
+
+<div style="margin-top:12px;display:flex;align-items:center;gap:10px;">
+<div class="uploaded-file-badge">
+<i class="fas fa-file-pdf"></i> 深度学习综述.pdf (2.4 MB)
+</div>
+<button style="padding:4px 10px;border:none;background:#FEF2F2;color:#DC2626;border-radius:6px;font-size:12px;cursor:pointer;"><i class="fas fa-times"></i> 移除</button>
+</div>
+
+<button class="generate-btn" style="margin-top:16px;"><i class="fas fa-wand-magic-sparkles"></i> 开始总结</button>
+</div>
+</div>
+</div>
+
+<div class="prototype-card">
+<div class="card-header"><i class="fas fa-check-circle"></i> 结果展示 + 转存</div>
+<div class="card-body">
+<div class="summarizer-prototype">
+<div class="result-area">
+<h4><i class="fas fa-sparkles"></i> AI 摘要生成结果</h4>
+<div class="result-content">
+<strong>【核心观点】</strong><br>
+本文综述了深度学习在计算机视觉领域的最新进展，重点讨论了Transformer架构在图像分类、目标检测和语义分割任务中的应用。<br><br>
+<strong>【主要贡献】</strong><br>
+1. 提出了Vision Transformer (ViT)架构，将NLP中的自注意力机制引入CV领域<br>
+2. 在ImageNet上达到88.55%的准确率，超越传统CNN<br>
+3. 证明了大规模预训练+微调范式的有效性<br><br>
+<strong>【研究趋势】</strong><br>
+多模态融合、高效注意力机制、自监督学习是未来三大方向...
+</div>
+</div>
+
+<div class="transfer-actions">
+<button class="transfer-btn primary"><i class="fas fa-book-open"></i> 保存到笔记</button>
+<button class="transfer-btn"><i class="fas fa-file-lines"></i> 存入草稿</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 功能5: 转存弹窗 -->
+<div class="section-title"><i class="fas fa-right-from-bracket"></i> 5. 一键转存弹窗 (TransferModal)</div>
+<div class="prototype-grid">
+<div class="prototype-card" style="position:relative;min-height:550px;">
+<div class="card-header"><i class="fas fa-book-open"></i> 选择笔记本</div>
+<div class="card-body" style="padding:0;">
+<div class="modal-overlay-prototype">
+<div class="modal-prototype">
+<div class="modal-header-proto">
+<div class="modal-title-proto"><i class="fas fa-book-open"></i> 保存到笔记</div>
+<button class="modal-close-proto"><i class="fas fa-xmark"></i></button>
+</div>
+<div class="modal-body-proto">
+<div class="target-tabs">
+<div class="target-tab active">📚 课程笔记</div>
+<div class="target-tab">📝 草稿本</div>
+</div>
+
+<div style="font-size:13px;font-weight:600;margin-bottom:12px;color:#475569;">选择目标笔记本：</div>
+<div class="notebook-select-list">
+<div class="nb-select-item-proto selected">
+<div class="nb-icon-proto"><i class="fas fa-robot"></i></div>
+<div class="nb-info-proto">
+<strong>Advanced Robotics</strong>
+<span>5 篇笔记</span>
+</div>
+<div class="check-selected"><i class="fas fa-check"></i></div>
+</div>
+<div class="nb-select-item-proto">
+<div class="nb-icon-proto"><i class="fas fa-brain"></i></div>
+<div class="nb-info-proto">
+<strong>Machine Learning</strong>
+<span>3 篇笔记</span>
+</div>
+<div class="check-selected"></div>
+</div>
+<div class="nb-select-item-proto">
+<div class="nb-icon-proto"><i class="fas fa-eye"></i></div>
+<div class="nb-info-proto">
+<strong>Computer Vision</strong>
+<span>2 篇笔记</span>
+</div>
+<div class="check-selected"></div>
+</div>
+<div class="nb-select-item-proto">
+<div class="nb-icon-proto"><i class="fas fa-microchip"></i></div>
+<div class="nb-info-proto">
+<strong>Sensor Fusion</strong>
+<span>2 篇笔记</span>
+</div>
+<div class="check-selected"></div>
+</div>
+</div>
+
+<div style="font-size:13px;font-weight:600;margin-bottom:8px;color:#475569;">内容预览：</div>
+<div class="content-preview-proto">
+【AI摘要】本文综述了深度学习在计算机视觉领域的最新进展...主要贡献包括：(1) Vision Transformer架构...(2) ImageNet准确率88.55%...(3) 大规模预训练范式有效性。未来趋势：多模态融合、高效注意力、自监督学习。
+</div>
+</div>
+<div class="modal-footer-proto">
+<button class="btn-cancel-proto">取消</button>
+<button class="btn-confirm-proto"><i class="fas fa-check"></i> 确认保存</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 底部说明 -->
+<div class="footer-note">
+<p><strong>✅ 设计文档已就绪</strong> — 请审阅后确认是否开始实现</p>
+<p style="margin-top:8px;font-size:13px;">
+📄 <strong>design-v3-batch1.md</strong> — 架构设计 &nbsp;|&nbsp; 
+📋 <strong>functional-spec-v3-batch1.md</strong> — 功能详设
+</p>
+</div>
+
+</div>
+
+<script>
+function toggleMenuDemo() {
+var menu = document.getElementById('demoMenu');
+if (menu.style.display === 'none') {
+menu.style.display = 'block';
+} else {
+menu.style.display = 'none';
+}
+}
+</script>
+
+</body>
+</html>

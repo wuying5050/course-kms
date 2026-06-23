@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>储位信息来源 - 复刻页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+        }
+        
+        /* Font Awesome图标替代方案 */
+        .fas {
+            font-style: normal;
+            font-weight: 900;
+            font-family: "Font Awesome 6 Free";
+        }
+        
+        .fas::before {
+            content: "";
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            background-color: #3498db;
+            border-radius: 3px;
+            vertical-align: middle;
+            position: relative;
+        }
+        
+        .fa-database::before { background-color: #3498db; }
+        .fa-map-marker-alt::before { background-color: #e74c3c; }
+        .fa-chart-line::before { background-color: #2ecc71; }
+        .fa-bell::before { background-color: #f39c12; }
+        .fa-sync-alt::before { background-color: #9b59b6; }
+        .fa-search::before { background-color: #1abc9c; }
+        .fa-chart-pie::before { background-color: #34495e; }
+        .fa-mobile-alt::before { background-color: #e67e22; }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .image-container {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #eaeaea;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-caption {
+            margin-top: 15px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .content-section {
+            margin: 40px 0;
+        }
+        
+        .section-title {
+            color: #3498db;
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-weight: 500;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 4px solid #3498db;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-title {
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        
+        .card-content {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        
+        .flow-diagram {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid #dee2e6;
+        }
+        
+        .flow-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 20px;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        .flow-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .flow-step {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            width: 200px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+        
+        .step-number {
+            background-color: #3498db;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .step-title {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .step-desc {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #95a5a6;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .data-table th {
+            background-color: #3498db;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .source-selector {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .source-selector label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        
+        .source-dropdown {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #2c3e50;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233498db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+        
+        .source-dropdown:hover {
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .source-dropdown:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .source-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .source-info p {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .source-info.wms { border-left-color: #3498db; }
+        .source-info.erp { border-left-color: #2ecc71; }
+        .source-info.mes { border-left-color: #9b59b6; }
+        .source-info.sensor { border-left-color: #e74c3c; }
+        .source-info.manual { border-left-color: #f39c12; }
+        .source-info.pilot { border-left-color: #1abc9c; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eaeaea;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .flow-steps {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>储位信息来源系统</h1>
+            <p>仓库存储位置数据管理与信息流可视化展示 - 基于原图"储位来源.png"复刻设计</p>
+        </div>
+        
+        <div class="image-container">
+            <img src="storage-source.png" alt="储位来源原图">
+            <p class="image-caption">原图参考：储位来源.png</p>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">系统概述</h2>
+            <p>储位信息来源系统是一个用于管理和追踪仓库存储位置数据的综合平台。系统整合了多种数据来源，提供实时、准确的储位信息，支持仓库运营的智能决策和高效管理。</p>
+            
+            <div class="source-selector">
+                <label for="storage-source-select">选择储位信息来源：</label>
+                <select id="storage-source-select" class="source-dropdown">
+                    <option value="wms">WMS系统</option>
+                    <option value="erp">ERP系统</option>
+                    <option value="mes">MES系统</option>
+                    <option value="sensor">传感器数据</option>
+                    <option value="manual">人工录入</option>
+                    <option value="pilot">Pilot单机系统</option>
+                </select>
+                <div class="source-info" id="source-info-display">
+                    <p>当前选择：WMS系统 - 仓库管理系统提供的基础储位数据</p>
+                </div>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-database"></i> 数据源整合
+                    </div>
+                    <div class="card-content">
+                        整合WMS、ERP、MES等多个系统的储位数据，实现数据统一管理和实时同步。
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-map-marker-alt"></i> 位置可视化
+                    </div>
+                    <div class="card-content">
+                        提供仓库布局的可视化展示，实时显示储位状态、货物信息和库存水平。
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-chart-line"></i> 数据分析
+                    </div>
+                    <div class="card-content">
+                        基于历史数据和实时信息进行储位利用率分析和优化建议。
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-bell"></i> 实时监控
+                    </div>
+                    <div class="card-content">
+                        监控储位状态变化，及时预警异常情况，确保仓库运营安全。
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flow-diagram">
+            <h3 class="flow-title">储位信息流转流程</h3>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">数据采集</div>
+                    <div class="step-desc">从传感器、扫描设备和系统接口采集原始储位数据</div>
+                </div>
+                
+                <div class="arrow">→</div>
+                
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">数据处理</div>
+                    <div class="step-desc">清洗、验证和标准化处理采集到的储位信息</div>
+                </div>
+                
+                <div class="arrow">→</div>
+                
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">数据存储</div>
+                    <div class="step-desc">将处理后的数据存储到中央数据库和分布式存储系统</div>
+                </div>
+                
+                <div class="arrow">→</div>
+                
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">信息展示</div>
+                    <div class="step-desc">通过可视化界面向用户展示实时储位状态和信息</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">储位数据详情</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>储位编号</th>
+                        <th>区域</th>
+                        <th>状态</th>
+                        <th>货物类型</th>
+                        <th>库存数量</th>
+                        <th>最后更新时间</th>
+                        <th>数据来源</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>A-01-001</td>
+                        <td>A区</td>
+                        <td><span style="color: #27ae60; font-weight: bold;">● 占用</span></td>
+                        <td>原材料</td>
+                        <td>150</td>
+                        <td>2024-03-15 14:30</td>
+                        <td class="source-cell">WMS</td>
+                    </tr>
+                    <tr>
+                        <td>A-01-002</td>
+                        <td>A区</td>
+                        <td><span style="color: #e74c3c; font-weight: bold;">● 空闲</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                        <td>2024-03-15 10:15</td>
+                        <td class="source-cell">WMS</td>
+                    </tr>
+                    <tr>
+                        <td>B-02-101</td>
+                        <td>B区</td>
+                        <td><span style="color: #f39c12; font-weight: bold;">● 预留</span></td>
+                        <td>半成品</td>
+                        <td>80</td>
+                        <td>2024-03-15 16:45</td>
+                        <td class="source-cell">WMS</td>
+                    </tr>
+                    <tr>
+                        <td>C-03-205</td>
+                        <td>C区</td>
+                        <td><span style="color: #27ae60; font-weight: bold;">● 占用</span></td>
+                        <td>成品</td>
+                        <td>200</td>
+                        <td>2024-03-15 13:20</td>
+                        <td class="source-cell">WMS</td>
+                    </tr>
+                    <tr>
+                        <td>D-04-301</td>
+                        <td>D区</td>
+                        <td><span style="color: #e74c3c; font-weight: bold;">● 空闲</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                        <td>2024-03-15 09:05</td>
+                        <td class="source-cell">WMS</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">系统功能特点</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-sync-alt"></i> 实时同步
+                    </div>
+                    <div class="card-content">
+                        与WMS、ERP等系统实时数据同步，确保信息一致性，延迟低于1秒。
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-search"></i> 智能查询
+                    </div>
+                    <div class="card-content">
+                        支持多条件组合查询，快速定位储位信息，提供历史数据追溯功能。
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-chart-pie"></i> 统计分析
+                    </div>
+                    <div class="card-content">
+                        提供储位利用率、周转率等关键指标分析，支持自定义报表生成。
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="card-title">
+                        <i class="fas fa-mobile-alt"></i> 移动支持
+                    </div>
+                    <div class="card-content">
+                        响应式设计，支持PC、平板和手机等多种设备访问，随时随地查看储位信息。
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 储位信息来源系统 | 基于原图"储位来源.png"设计复刻 | 最后更新: 2024年3月15日</p>
+            <p style="margin-top: 10px; font-size: 12px;">
+                此页面为原图的网页复刻版本，展示了储位信息来源系统的核心功能和数据展示方式
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // 简单的交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为信息卡片添加点击效果
+            const infoCards = document.querySelectorAll('.info-card');
+            infoCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            // 表格行点击效果
+            const tableRows = document.querySelectorAll('.data-table tbody tr');
+            tableRows.forEach(row => {
+                row.addEventListener('click', function() {
+                    tableRows.forEach(r => r.style.backgroundColor = '');
+                    this.style.backgroundColor = '#e8f4fc';
+                });
+            });
+            
+            // 储位信息来源下拉框交互
+        const sourceSelect = document.getElementById('storage-source-select');
+        const sourceInfoDisplay = document.getElementById('source-info-display');
+        
+        // 信息来源描述数据
+        const sourceDescriptions = {
+            wms: {
+                title: "WMS系统",
+                description: "仓库管理系统提供的基础储位数据，包括库存数量、位置状态、货物信息等。",
+                colorClass: "wms"
+            },
+            erp: {
+                title: "ERP系统", 
+                description: "企业资源计划系统提供的物料主数据、采购信息和生产计划相关的储位数据。",
+                colorClass: "erp"
+            },
+            mes: {
+                title: "MES系统",
+                description: "制造执行系统提供的生产工单、在制品状态和工序流转相关的储位信息。",
+                colorClass: "mes"
+            },
+            sensor: {
+                title: "传感器数据",
+                description: "RFID、条码扫描器、重量传感器等物联网设备实时采集的储位状态数据。",
+                colorClass: "sensor"
+            },
+            manual: {
+                title: "人工录入",
+                description: "仓库操作人员手动录入的储位信息，包括盘点数据、异常报告和临时调整。",
+                colorClass: "manual"
+            },
+            pilot: {
+                title: "Pilot单机系统",
+                description: "独立运行的试点系统，用于测试新功能或特定场景的储位数据采集和管理。",
+                colorClass: "pilot"
+            }
+        };
+        
+        // 更新信息来源显示
+        function updateSourceInfo() {
+            const selectedValue = sourceSelect.value;
+            const sourceInfo = sourceDescriptions[selectedValue];
+            
+            // 更新显示内容
+            sourceInfoDisplay.innerHTML = `
+                <p><strong>当前选择：${sourceInfo.title}</strong> - ${sourceInfo.description}</p>
+            `;
+            
+            // 更新颜色类
+            sourceInfoDisplay.className = 'source-info ' + sourceInfo.colorClass;
+            
+            // 添加动画效果
+            sourceInfoDisplay.style.animation = 'none';
+            setTimeout(() => {
+                sourceInfoDisplay.style.animation = 'fadeIn 0.5s ease';
+            }, 10);
+            
+            // 更新数据表格（模拟根据数据源筛选）
+            updateDataTable(selectedValue);
+        }
+        
+        // 根据数据源更新数据表格
+        function updateDataTable(sourceType) {
+            const tableRows = document.querySelectorAll('.data-table tbody tr');
+            const sourceLabels = {
+                wms: "WMS",
+                erp: "ERP", 
+                mes: "MES",
+                sensor: "传感器",
+                manual: "人工",
+                pilot: "Pilot"
+            };
+            
+            tableRows.forEach(row => {
+                // 更新数据来源列（第7列，索引6）
+                const sourceCell = row.cells[6];
+                if (sourceCell) {
+                    sourceCell.textContent = sourceLabels[sourceType];
+                    sourceCell.style.fontWeight = '600';
+                    sourceCell.style.color = getSourceColor(sourceType);
+                    sourceCell.style.transition = 'color 0.3s ease';
+                }
+            });
+        }
+        
+        // 获取数据源对应的颜色
+        function getSourceColor(sourceType) {
+            const colors = {
+                wms: '#3498db',
+                erp: '#2ecc71',
+                mes: '#9b59b6',
+                sensor: '#e74c3c',
+                manual: '#f39c12',
+                pilot: '#1abc9c'
+            };
+            return colors[sourceType] || '#3498db';
+        }
+        
+        // 初始化显示
+        updateSourceInfo();
+        
+        // 监听下拉框变化
+        sourceSelect.addEventListener('change', updateSourceInfo);
+        
+        // 添加键盘导航支持
+        sourceSelect.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                updateSourceInfo();
+            }
+        });
+        
+        // 更新时间显示
+        const updateTime = new Date().toLocaleString('zh-CN');
+        const timeElement = document.createElement('p');
+        timeElement.textContent = `页面加载时间: ${updateTime}`;
+        timeElement.style.textAlign = 'center';
+        timeElement.style.marginTop = '10px';
+        timeElement.style.color = '#95a5a6';
+        timeElement.style.fontSize = '12px';
+        document.querySelector('.footer').appendChild(timeElement);
+    });
+    </script>
+</body>
+</html>

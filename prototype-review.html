@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程帮手系统 - 可视化原型 v2.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --onenote-purple: #7719AA;
+            --onenote-purple-light: #F3E8FB;
+            --onenote-text-primary: #201F1E;
+            --onenote-text-secondary: #616161;
+            --border-color: #E0E0E0;
+            --bg-gray: #F5F5F5;
+            --success-green: #107C10;
+            --error-red: #D13438;
+            --warning-orange: #FF8C00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fff;
+            color: var(--onenote-text-primary);
+            line-height: 1.6;
+        }
+
+        .prototype-header {
+            background: linear-gradient(135deg, #7719AA 0%, #9B4DCA 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .prototype-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .prototype-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 30px 20px;
+            background: white;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border: 2px solid var(--onenote-purple);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--onenote-purple);
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: var(--onenote-purple);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(119, 25, 170, 0.3);
+        }
+
+        .page-section {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--onenote-purple);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-desc {
+            font-size: 15px;
+            color: var(--onenote-text-secondary);
+            margin-bottom: 30px;
+            padding-left: 36px;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            background: linear-gradient(135deg, #F3E8FB 0%, #FFFFFF 100%);
+            border-radius: 12px;
+            padding: 60px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 48px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            width: 420px;
+            border: 1px solid var(--border-color);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo i {
+            font-size: 48px;
+            color: var(--onenote-purple);
+            margin-bottom: 12px;
+        }
+
+        .login-logo h2 {
+            font-size: 28px;
+            color: var(--onenote-purple);
+            margin-bottom: 6px;
+        }
+
+        .login-logo p {
+            font-size: 14px;
+            color: var(--onenote-text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--onenote-text-primary);
+        }
+
+        .form-label .required {
+            color: var(--error-red);
+            margin-left: 4px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--onenote-purple);
+            box-shadow: 0 0 0 3px rgba(119, 25, 170, 0.1);
+        }
+
+        .validation-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .login-error {
+            background: #FFF5F5;
+            color: var(--error-red);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            border-left: 3px solid var(--error-red);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--onenote-purple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn:hover {
+            background: #651A91;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(119, 25, 170, 0.3);
+        }
+
+        /* Calendar Styles */
+        .calendar-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .calendar-month {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--onenote-text-primary);
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .cal-nav-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            color: var(--onenote-text-secondary);
+        }
+
+        .cal-nav-btn:hover {
+            border-color: var(--onenote-purple);
+            color: var(--onenote-purple);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .cal-weekday {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--onenote-text-secondary);
+            padding: 12px 0;
+        }
+
+        .cal-cell {
+            aspect-ratio: 1;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            min-height: 80px;
+            background: #FAFAFA;
+        }
+
+        .cal-cell:hover {
+            border-color: var(--onenote-purple-light);
+            background: var(--onenote-purple-light);
+        }
+
+        .cal-cell.today {
+            border-color: var(--onenote-purple);
+            background: var(--onenote-purple-light);
+            font-weight: 700;
+        }
+
+        .cal-cell.other-month {
+            opacity: 0.35;
+        }
+
+        .cal-date-num {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .cal-todo-tags {
+            position: absolute;
+            bottom: 6px;
+            left: 6px;
+            right: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+
+        .todo-tag {
+            font-size: 9px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .todo-tag.course { background: var(--onenote-purple); }
+        .todo-tag.hw { background: var(--error-red); }
+        .todo-tag.review { background: var(--success-green); }
+        .todo-tag.other { background: var(--warning-orange); }
+
+        .overdue-blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Day Detail Page */
+        .day-detail-container {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--onenote-text-secondary);
+            transition: all 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            border-color: var(--onenote-purple);
+            color: var(--onenote-purple);
+        }
+
+        .day-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--onenote-text-primary);
+        }
+
+        .day-desc {
+            font-size: 14px;
+            color: var(--onenote-text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .todo-list {
+            margin-bottom: 20px;
+        }
+
+        .todo-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .todo-row:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-color: var(--onenote-purple-light);
+        }
+
+        .todo-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .todo-checkbox.checked {
+            background: var(--onenote-purple);
+            border-color: var(--onenote-purple);
+            color: white;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .todo-text.done {
+            text-decoration: line-through;
+            color: var(--onenote-text-secondary);
+        }
+
+        .todo-deadline {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--onenote-text-secondary);
+            background: var(--bg-gray);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .todo-deadline.overdue {
+            color: var(--error-red);
+            background: #FFF5F5;
+            animation: blink 1s infinite;
+        }
+
+        .todo-delete {
+            opacity: 0;
+            color: var(--error-red);
+            cursor: pointer;
+            padding: 6px;
+            transition: opacity 0.2s ease;
+        }
+
+        .todo-row:hover .todo-delete {
+            opacity: 1;
+        }
+
+        .add-todo-btn {
+            padding: 12px 24px;
+            background: var(--onenote-purple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .add-todo-btn:hover {
+            background: #651A91;
+        }
+
+        /* Resources Page */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .res-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .res-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-4px);
+            border-color: var(--onenote-purple-light);
+        }
+
+        .res-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .res-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--onenote-text-primary);
+        }
+
+        .res-desc {
+            font-size: 13px;
+            color: var(--onenote-text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .res-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .res-type-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .res-type-tag.file { background: var(--onenote-purple-light); color: var(--onenote-purple); }
+        .res-type-tag.image { background: #E6F4EA; color: var(--success-green); }
+        .res-type-tag.link { background: #E8F0FE; color: #1967D2; }
+        .res-type-tag.other { background: #F5F5F5; color: #666; }
+
+        .res-permanent-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--warning-orange);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .res-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .res-card:hover .res-actions {
+            opacity: 1;
+        }
+
+        .res-action-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .res-action-btn:hover {
+            border-color: var(--onenote-purple);
+            color: var(--onenote-purple);
+        }
+
+        .res-action-btn.delete:hover {
+            border-color: var(--error-red);
+            color: var(--error-red);
+        }
+
+        /* Homework Tools */
+        .tool-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .tool-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--onenote-purple);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+            background: #FAFAFA;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--onenote-purple);
+            background: var(--onenote-purple-light);
+        }
+
+        .upload-zone i {
+            font-size: 42px;
+            color: var(--onenote-purple);
+            margin-bottom: 12px;
+        }
+
+        .upload-zone p {
+            font-size: 15px;
+            color: var(--onenote-text-primary);
+            margin-bottom: 6px;
+        }
+
+        .upload-zone .hint {
+            font-size: 12px;
+            color: var(--onenote-text-secondary);
+        }
+
+        .perm-save-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 16px 0;
+            font-size: 13px;
+            color: var(--onenote-text-secondary);
+        }
+
+        .perm-save-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--onenote-purple);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--onenote-purple);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #651A91;
+        }
+
+        .btn-ghost {
+            background: white;
+            border: 2px solid var(--border-color);
+            color: var(--onenote-text-primary);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--onenote-purple);
+            color: var(--onenote-purple);
+        }
+
+        .result-box {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-gray);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            min-height: 100px;
+            font-size: 14px;
+            color: var(--onenote-text-secondary);
+        }
+
+        .history-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .history-section h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--onenote-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            padding: 12px 16px;
+            background: #FAFAFA;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .history-item:hover {
+            background: var(--onenote-purple-light);
+            border-color: var(--onenote-purple-light);
+        }
+
+        .history-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-item-title {
+            font-weight: 600;
+            color: var(--onenote-text-primary);
+        }
+
+        .history-item-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .history-item-permanent {
+            background: var(--warning-orange);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        /* Bell Popup */
+        .bell-popup-demo {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            width: 360px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .bell-popup-header {
+            background: var(--onenote-purple);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bell-popup-header span {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bell-popup-close {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .bell-popup-body {
+            padding: 16px 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .bell-notification-item {
+            padding: 12px;
+            background: #FFF5F5;
+            border-left: 3px solid var(--error-red);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .bell-notification-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .bell-notif-title {
+            font-weight: 600;
+            color: var(--onenote-text-primary);
+            margin-bottom: 4px;
+        }
+
+        .bell-notif-time {
+            font-size: 11px;
+            color: var(--error-red);
+            font-weight: 600;
+        }
+
+        /* Field Legend */
+        .field-legend {
+            background: #FFFEF7;
+            border: 1px solid #FFE082;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 24px 0;
+            font-size: 13px;
+        }
+
+        .legend-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #F57C00;
+        }
+
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-symbol {
+            font-weight: 700;
+            color: var(--error-red);
+        }
+
+        .legend-desc {
+            color: #666;
+        }
+
+        /* Component Link Arrows */
+        .link-arrow {
+            display: inline-block;
+            color: var(--onenote-purple);
+            font-weight: 700;
+            margin: 0 6px;
+        }
+
+        .interaction-note {
+            background: #E8F5E9;
+            border-left: 3px solid var(--success-green);
+            padding: 12px 16px;
+            margin: 16px 0;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #2E7D32;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--onenote-text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #DDD;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .resources-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .login-card {
+                width: 90%;
+                padding: 32px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="prototype-header">
+    <h1><i class="fas fa-graduation-cap"></i> 课程帮手系统 - 可视化原型</h1>
+    <p>v2.0 新增功能审批版 · 包含登录系统、每日待办增强、资源包、操作记录、铃铛提醒</p>
+</div>
+
+<!-- Navigation Tabs -->
+<div class="nav-tabs">
+    <div class="nav-tab active" onclick="showSection('login')">🔐 登录页面</div>
+    <div class="nav-tab" onclick="showSection('calendar')">📅 每日待办 - 日历视图</div>
+    <div class="nav-tab" onclick="showSection('daydetail')">📝 每日待办 - 日期详情页</div>
+    <div class="nav-tab" onclick="showSection('resources')">📦 资源包模块</div>
+    <div class="nav-tab" onclick="showsection('homework')">🛠️ 作业工具（含操作记录）</div>
+    <div class="nav-tab" onclick="showSection('bell')">🔔 铃铛提醒弹窗</div>
+</div>
+
+<!-- Section 1: Login Page -->
+<div id="section-login" class="page-section active">
+    <h2 class="section-title"><i class="fas fa-lock"></i> 登录页面 (Login Page)</h2>
+    <p class="section-desc">应用首次加载时显示，验证通过后进入主界面。硬编码账号密码，纯前端校验。</p>
+
+    <div class="field-legend">
+        <div class="legend-title">图例说明</div>
+        <div class="legend-items">
+            <div class="legend-item"><span class="legend-symbol">*</span><span class="legend-desc">必填字段</span></div>
+            <div class="legend-item"><span style="color:#999;font-size:11px;">[灰色小字]</span><span class="legend-desc">校验规则/提示信息</span></div>
+            <div class="legend-item"><span class="link-arrow">→</span><span class="legend-desc">组件联动/触发关系</span></div>
+        </div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>课程帮手</h2>
+                <p>NTU RIS 学习工具 · 请登录以继续</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">账号<span class="required">*</span></label>
+                <input type="text" class="form-input" placeholder="请输入账号" value="wuying">
+                <div class="validation-hint">固定值：<code>wuying</code> · 去除首尾空格后比对</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">密码<span class="required">*</span></label>
+                <input type="password" class="form-input" placeholder="请输入密码" value="••••••••••">
+                <div class="validation-hint">固定值：<code>wuyingntucuc</code> · 按 Enter 触发登录</div>
+            </div>
+
+            <div class="login-error">
+                <i class="fas fa-exclamation-circle"></i>
+                账号或密码错误，请重试
+            </div>
+
+            <button class="login-btn">
+                <i class="fas fa-arrow-right-to-bracket"></i> 登 录
+            </button>
+        </div>
+    </div>
+
+    <div class="interaction-note">
+        <strong>组件联动：</strong>
+        密码框按 Enter <span class="link-arrow">→</span> 触发 doLogin() · 验证失败时显示错误提示 <span class="link-arrow">→</span> 2.5秒后自动隐藏 · 成功后隐藏登录页 + 显示主界面 + 启动铃铛定时器
+    </div>
+</div>
+
+<!-- Section 2: Calendar View -->
+<div id="section-calendar" class="page-section">
+    <h2 class="section-title"><i class="fas fa-calendar-alt"></i> 每日待办 - 日历视图 (Calendar View)</h2>
+    <p class="section-desc">点击顶部导航「每日待办」Tab 进入。支持月份切换，点击日期跳转到详情页。</p>
+
+    <div class="calendar-wrapper">
+        <div class="calendar-header">
+            <div class="calendar-month">2026 年 6 月</div>
+            <div class="calendar-nav">
+                <button class="cal-nav-btn"><i class="fas fa-chevron-left"></i></button>
+                <button class="cal-nav-btn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div class="calendar-grid">
+            <div class="cal-weekday">日</div>
+            <div class="cal-weekday">一</div>
+            <div class="cal-weekday">二</div>
+            <div class="cal-weekday">三</div>
+            <div class="cal-weekday">四</div>
+            <div class="cal-weekday">五</div>
+            <div class="cal-weekday">六</div>
+
+            <!-- Week 1 -->
+            <div class="cal-cell other-month"><span class="cal-date-num">31</span></div>
+            <div class="cal-cell"><span class="cal-date-num">1</span><div class="cal-todo-tags"><span class="todo-tag course">课程</span></div></div>
+            <div class="cal-cell today"><span class="cal-date-num">2</span><div class="cal-todo-tags"><span class="todo-tag hw overdue-blink">作业</span><span class="todo-tag review">复习</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">3</span></div>
+            <div class="cal-cell"><span class="cal-date-num">4</span><div class="cal-todo-tags"><span class="todo-tag course">课程</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">5</span></div>
+            <div class="cal-cell"><span class="cal-date-num">6</span></div>
+
+            <!-- Week 2 -->
+            <div class="cal-cell"><span class="cal-date-num">7</span></div>
+            <div class="cal-cell"><span class="cal-date-num">8</span><div class="cal-todo-tags"><span class="todo-tag other">其他</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">9</span></div>
+            <div class="cal-cell"><span class="cal-date-num">10</span><div class="cal-todo-tags"><span class="todo-tag hw">作业</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">11</span></div>
+            <div class="cal-cell"><span class="cal-date-num">12</span><div class="cal-todo-tags"><span class="todo-tag course">课程</span><span class="todo-tag review">复习</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">13</span></div>
+
+            <!-- Week 3 -->
+            <div class="cal-cell"><span class="cal-date-num">14</span></div>
+            <div class="cal-cell"><span class="cal-date-num">15</span></div>
+            <div class="cal-cell"><span class="cal-date-num">16</span><div class="cal-todo-tags"><span class="todo-tag hw overdue-blink">作业</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">17</span></div>
+            <div class="cal-cell"><span class="cal-date-num">18</span></div>
+            <div class="cal-cell"><span class="cal-date-num">19</span></div>
+            <div class="cal-cell"><span class="cal-date-num">20</span><div class="cal-todo-tags"><span class="todo-tag other">其他</span></div></div>
+
+            <!-- Week 4 -->
+            <div class="cal-cell"><span class="cal-date-num">21</span></div>
+            <div class="cal-cell"><span class="cal-date-num">22</span><div class="cal-todo-tags"><span class="todo-tag review">复习</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">23</span></div>
+            <div class="cal-cell"><span class="cal-date-num">24</span></div>
+            <div class="cal-cell"><span class="cal-date-num">25</span><div class="cal-todo-tags"><span class="todo-tag course">课程</span></div></div>
+            <div class="cal-cell"><span class="cal-date-num">26</span></div>
+            <div class="cal-cell"><span class="cal-date-num">27</span></div>
+
+            <!-- Week 5 -->
+            <div class="cal-cell"><span class="cal-date-num">28</span></div>
+            <div class="cal-cell"><span class="cal-date-num">29</span></div>
+            <div class="cal-cell"><span class="cal-date-num">30</span><div class="cal-todo-tags"><span class="todo-tag hw">作业</span></div></div>
+            <div class="cal-cell other-month"><span class="cal-date-num">1</span></div>
+            <div class="cal-cell other-month"><span class="cal-date-num">2</span></div>
+            <div class="cal-cell other-month"><span class="cal-date-num">3</span></div>
+            <div class="cal-cell other-month"><span class="cal-date-num">4</span></div>
+        </div>
+    </div>
+
+    <div class="interaction-note">
+        <strong>组件联动：</strong>
+        点击上/下月按钮 <span class="link-arrow">→</span> 切换 currentMonth 并重新渲染网格 · 点击日期格子 <span class="link-arrow">→</span> 跳转 #page-tododay（日期详情页）· 今日高亮紫色边框 · 逾期待办闪烁红色动画
+    </div>
+
+    <div class="field-legend">
+        <div class="legend-title">颜色编码</div>
+        <div class="legend-items">
+            <div class="legend-item"><span class="todo-tag course">课程</span><span class="legend-desc">课程相关待办</span></div>
+            <div class="legend-item"><span class="todo-tag hw">作业</span><span class="legend-desc">作业任务</span></div>
+            <div class="legend-item"><span class="todo-tag review">复习</span><span class="legend-desc">复习计划</span></div>
+            <div class="legend-item"><span class="todo-tag other">其他</span><span class="legend-desc">其他事项</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 3: Day Detail Page -->
+<div id="section-daydetail" class="page-section">
+    <h2 class="section-title"><i class="fas fa-list-check"></i> 每日待办 - 日期详情页 (Day Detail)</h2>
+    <p class="section-desc">从日历点击某日期进入。可对每个待办设置截止时间，支持完成/删除操作。</p>
+
+    <div class="day-detail-container">
+        <button class="back-btn">
+            <i class="fas fa-arrow-left"></i> 返回日历
+        </button>
+
+        <h3 class="day-title">2026 年 6 月 2 日</h3>
+        <p class="day-desc">管理当天的待办事项，可设置截止时间</p>
+
+        <div class="todo-list">
+            <!-- Todo Item 1: Overdue -->
+            <div class="todo-row">
+                <div class="todo-checkbox"><i class="fas fa-check" style="font-size:12px;"></i></div>
+                <div class="todo-text">完成机器学习作业第三章习题</div>
+                <div class="todo-deadline overdue">⏰ 截止 09:00（已逾期）</div>
+                <div class="todo-delete"><i class="fas fa-trash-can"></i></div>
+            </div>
+
+            <!-- Todo Item 2: Normal -->
+            <div class="todo-row">
+                <div class="todo-checkbox"></div>
+                <div class="todo-text">预习深度学习课程第5讲内容</div>
+                <div class="todo-deadline">⏰ 截止 14:00</div>
+                <div class="todo-delete"><i class="fas fa-trash-can"></i></div>
+            </div>
+
+            <!-- Todo Item 3: Completed -->
+            <div class="todo-row">
+                <div class="todo-checkbox checked"><i class="fas fa-check" style="font-size:12px;"></i></div>
+                <div class="todo-text done">整理本周课堂笔记</div>
+                <div class="todo-deadline">✅ 已完成</div>
+                <div class="todo-delete"><i class="fas fa-trash-can"></i></div>
+            </div>
+
+            <!-- Todo Item 4: No deadline -->
+            <div class="todo-row">
+                <div class="todo-checkbox"></div>
+                <div class="todo-text">阅读论文《Attention is All You Need》</div>
+                <div class="todo-deadline" style="visibility:hidden;">—</div>
+                <div class="todo-delete"><i class="fas fa-trash-can"></i></div>
+            </div>
+        </div>
+
+        <button class="add-todo-btn">
+            <i class="fas fa-plus"></i> 添加待办
+        </button>
+    </div>
+
+    <div class="interaction-note">
+        <strong>组件联动：</strong>
+        点击返回按钮 <span class="link-arrow">→</span> showPage('todo') 回到日历 · 点击复选框 <span class="link-arrow">→</span> 切换 done 状态 + 更新UI样式 · hover 待办行 <span class="link-arrow">→</span> 显示删除按钮 · 截止时间逾期时显示红色加粗 + 闪烁动画
+    </div>
+
+    <div class="field-legend">
+        <div class="legend-title">待办项子组件字段</div>
+        <div class="legend-items">
+            <div class="legend-item"><strong>复选框</strong><span class="legend-desc">Checkbox - 圆形，完成后变紫+显示✓</span></div>
+            <div class="legend-item"><strong>待办文本</strong><span class="legend-desc">静态文本 - 完成后添加删除线</span></div>
+            <div class="legend-item"><strong>截止时间</strong><span class="legend-desc">静态文本 - 格式 HH:mm，逾期红色加粗</span></div>
+            <div class="legend-item"><strong>删除按钮</strong><span class="legend-desc">Icon Button - hover 时显示</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 4: Resources Module -->
+<div id="section-resources" class="page-section">
+    <h2 class="section-title"><i class="fas fa-folder-open"></i> 资源包模块 (Resources Package)</h2>
+    <p class="section-desc">存放平时收集的文件、安装包、图片等资源，支持添加描述备注。卡片式网格布局。</p>
+
+    <div style="margin-bottom: 20px;">
+        <h3 style="font-size:18px;margin-bottom:8px;">资源包</h3>
+        <p style="font-size:14px;color:var(--onenote-text-secondary);">存放平时收集的文件、安装包、图片等资源，支持添加描述备注</p>
+    </div>
+
+    <div class="resources-grid">
+        <!-- Resource Card 1: PDF with permanent badge -->
+        <div class="res-card">
+            <div class="res-permanent-badge">永久保存</div>
+            <div class="res-icon">📄</div>
+            <div class="res-name">深度学习论文合集.pdf</div>
+            <div class="res-desc">包含 Attention、Transformer、BERT 等经典论文，用于课程复习参考</div>
+            <div class="res-meta">
+                <span>15.2 MB</span>
+                <span>2026-05-28 14:30</span>
+            </div>
+            <span class="res-type-tag file">文档</span>
+            <div class="res-actions">
+                <button class="res-action-btn"><i class="fas fa-download"></i> 下载</button>
+                <button class="res-action-btn"><i class="fas fa-pen-to-square"></i> 编辑</button>
+                <button class="res-action-btn delete"><i class="fas fa-trash-can"></i> 删除</button>
+            </div>
+        </div>
+
+        <!-- Resource Card 2: Image -->
+        <div class="res-card">
+            <div class="res-icon">🖼️</div>
+            <div class="res-name">神经网络架构图.png</div>
+            <div class="res-desc">课上画的 CNN 架构草图，需要整理到笔记中</div>
+            <div class="res-meta">
+                <span>2.8 MB</span>
+                <span>2026-05-30 09:15</span>
+            </div>
+            <span class="res-type-tag image">图片</span>
+            <div class="res-actions">
+                <button class="res-action-btn"><i class="fas fa-download"></i> 下载</button>
+                <button class="res-action-btn"><i class="fas fa-pen-to-square"></i> 编辑</button>
+                <button class="res-action-btn delete"><i class="fas fa-trash-can"></i> 删除</button>
+            </div>
+        </div>
+
+        <!-- Resource Card 3: ZIP installer -->
+        <div class="res-card">
+            <div class="res-res-icon">📦</div>
+            <div class="res-name">Anaconda3-2026.04.zip</div>
+            <div class="res-desc">Python 环境安装包，配置深度学习开发环境用</div>
+            <div class="res-meta">
+                <span>512.4 MB</span>
+                <span>2026-05-25 16:45</span>
+            </div>
+            <span class="res-type-tag file">压缩包</span>
+            <div class="res-actions">
+                <button class="res-action-btn"><i class="fas fa-download"></i> 下载</button>
+                <button class="res-action-btn"><i class="fas fa-pen-to-square"></i> 编辑</button>
+                <button class="res-action-btn delete"><i class="fas fa-trash-can"></i> 删除</button>
+            </div>
+        </div>
+
+        <!-- Resource Card 4: Video -->
+        <div class="res-card">
+            <div class="res-icon">🎬</div>
+            <div class="res-name">课程录屏_Week5.mp4</div>
+            <div class="res-desc">教授讲解的强化学习部分，重点在 Q-Learning 算法推导</div>
+            <div class="res-meta">
+                <span>1.2 GB</span>
+                <span>2026-06-01 10:00</span>
+            </div>
+            <span class="res-type-tag other">视频</span>
+            <div class="res-actions">
+                <button class="res-action-btn"><i class="fas fa-download"></i> 下载</button>
+                <button class="res-action-btn"><i class="fas fa-pen-to-square"></i> 编辑</button>
+                <button class="res-action-btn delete"><i class="fas fa-trash-can"></i> 删除</button>
+            </div>
+        </div>
+
+        <!-- Resource Card 5: Link -->
+        <div class="res-card">
+            <div class="res-icon">🔗</div>
+            <div class="res-name">GitHub - Transformer教程</div>
+            <div class="res-desc">一个很好的 Transformer 从零实现教程链接，有空要跟着做一遍</div>
+            <div class="res-meta">
+                <span>—</span>
+                <span>2026-05-20 20:30</span>
+            </div>
+            <span class="res-type-tag link">链接</span>
+            <div class="res-actions">
+                <button class="res-action-btn"><i class="fas fa-up-right-from-square"></i> 打开</button>
+                <button class="res-action-btn"><i class="fas fa-pen-to-square"></i> 编辑</button>
+                <button class="res-action-btn delete"><i class="fas fa-trash-can"></i> 删除</button>
+            </div>
+        </div>
+
+        <!-- Resource Card 6: Audio -->
+        <div class="res-card">
+            <div class="res-icon">🎵</div>
+            <div class="res-name">讲座录音_嘉宾分享.mp3</div>
+            <div class="res-desc">业界专家关于大模型落地的分享，有些观点值得记录</div>
+            <div class="res-meta">
+                <span>85.6 MB</span>
+                <span>2026-05-18 15:20</span>
+            </div>
+            <span class="res-type-tag other">音频</span>
+            <div class="res-actions">
+                <button class="res-action-btn"><i class="fas fa-download"></i> 下载</button>
+                <button class="res-action-btn"><i class="fas fa-pen-to-square"></i> 编辑</button>
+                <button class="res-action-btn delete"><i class="fas fa-trash-can"></i> 删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="interaction-note">
+        <strong>组件联动：</strong>
+        页面加载 <span class="link-arrow">→</span> GET /api/resources 渲染卡片网格 · 点击添加按钮 <span class="link-arrow">→</span> 打开上传弹窗 · hover 卡片 <span class="link-arrow">→</span> 显示操作按钮组 · 永久保存的资源显示橙色徽章 · 文件图标根据 mimeType 自动映射
+    </div>
+
+    <div class="field-legend">
+        <div class="legend-title">资源卡片子组件字段</div>
+        <div class="legend-items">
+            <div class="legend-item"><strong>文件图标</strong><span class="legend-desc">静态图标 - 根据类型映射（PDF📄/图片🖼️/ZIP📦/视频🎬/音频🎵/其他📎）</span></div>
+            <div class="legend-item"><strong>资源名称</strong><span class="legend-desc">静态文本 - 超20字符截断省略号</span></div>
+            <div class="legend-item"><strong>描述备注</strong><span class="legend-desc">静态文本 - 超50字符截断省略号</span></div>
+            <div class="legend-item"><strong>永久保存标记</strong><span class="legend-desc">Badge - 仅 isPermanent=true 时显示</span></div>
+            <div class="legend-item"><strong>操作按钮组</strong><span class="legend-desc">Button Group - hover 显示：下载/编辑/删除</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 5: Homework Tools with History -->
+<div id="section-homework" class="page-section">
+    <h2 class="section-title"><i class="fas fa-tools"></i> 作业工具 - 文献翻译示例（含操作记录）</h2>
+    <p class="section-desc">每个工具模块都支持保存近10条操作记录，可设置"永久保存"。其他三个工具（录音转文字、视频提炼、视频URL处理）结构相同。</p>
+
+    <div class="tool-panel">
+        <div class="tool-title"><i class="fas fa-language"></i> 文献翻译</div>
+
+        <div class="upload-zone">
+            <i class="fas fa-file-pdf"></i>
+            <p>点击上传 PDF / 文本文件</p>
+            <p class="hint">支持 PDF、TXT、DOCX，最大 20MB</p>
+        </div>
+
+        <div style="margin-top:16px;">
+            <div class="form-label">或直接粘贴文本</div>
+            <textarea class="form-input" rows="4" placeholder="粘贴需要翻译的英文文献段落..." style="width:100%;resize:vertical;">Deep reinforcement learning (DRL) has emerged as a powerful framework for solving complex decision-making problems in robotics.</textarea>
+        </div>
+
+        <div class="perm-save-option">
+            <input type="checkbox" checked>
+            <span>永久保存该条操作记录</span>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary"><i class="fas fa-language"></i> 翻译</button>
+            <button class="btn btn-ghost"><i class="fas fa-wand-magic-sparkles"></i> 翻译+汇总</button>
+        </div>
+
+        <div class="result-box">
+            <strong>翻译结果：</strong><br><br>
+            深度强化学习（DRL）已成为解决机器人学中复杂决策问题的强大框架...
+        </div>
+
+        <div class="history-section">
+            <h4><i class="fas fa-clock-rotate-left"></i> 操作记录（最近10条）</h4>
+            <div class="history-list">
+                <div class="history-item">
+                    <div class="history-item-info">
+                        <div class="history-item-title">Deep reinforcement learning (DRL) has emerged...</div>
+                        <div class="history-item-time">2026-06-01 14:32:15</div>
+                    </div>
+                    <div class="history-item-permanent">永久</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-item-info">
+                        <div class="history-item-title">Transformer models have revolutionized NLP...</div>
+                        <div class="history-item-time">2026-05-30 10:18:42</div>
+                    </div>
+                </div>
+                <div class="history-item">
+                    <div class="history-item-info">
+                        <div class="history-item-title">Convolutional neural networks are widely used...</div>
+                        <div class="history-item-time">2026-05-28 16:45:33</div>
+                    </div>
+                    <div class="history-item-permanent">永久</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-item-info">
+                        <div class="history-item-title">Natural language processing enables machines...</div>
+                        <div class="history-item-time">2026-05-25 09:22:10</div>
+                    </div>
+                </div>
+                <div class="history-item">
+                    <div class="history-item-info">
+                        <div class="history-item-title">Machine learning algorithms can automatically...</div>
+                        <div class="history-item-time">2026-05-22 14:55:28</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="interaction-note">
+        <strong>组件联动：</strong>
+        执行翻译操作 <span class="link-arrow">→</span> 保存操作记录到 history 数组（最多10条）<span class="link-arrow">→</span> 勾选"永久保存"则不被新记录挤出 · 点击历史记录项 <span class="link-arrow">→</span> 可重新加载该次操作的输入内容 · 永久保存的记录显示橙色"永久"标签
+    </div>
+
+    <div class="field-legend">
+        <div class="legend-title">文献翻译页面核心字段</div>
+        <div class="legend-items">
+            <div class="legend-item"><strong>uploadZone</strong><span class="legend-desc">Upload Zone - 支持拖拽/点击上传 PDF/TXT/DOCX</span></div>
+            <div class="legend-item"><strong>translateInput</strong><span class="legend-desc">TextArea - 直接粘贴文本，最大10000字符</span></div>
+            <div class="legend-item"><strong>translatePermSave</strong><span class="legend-desc">Checkbox - 勾选后该条记录永久保留</span></div>
+            <div class="legend-item"><strong>translateResult</strong><span class="legend-desc">TextArea [readonly] - 显示AI翻译结果</span></div>
+            <div class="legend-item"><strong>hist-translate</strong><span class="legend-desc">动态列表 - 显示最近10条操作记录</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 6: Bell Notification Popup -->
+<div id="section-bell" class="page-section">
+    <h2 class="section-title"><i class="fas fa-bell"></i> 铃铛提醒弹窗 (Bell Notification)</h2>
+    <p class="section-desc">当有待办事项到达截止时间且未完成时，系统右上角弹出此提醒窗口。每分钟自动检查一次。</p>
+
+    <div style="position:relative;min-height:400px;background:#f5f5f5;border-radius:12px;padding:40px;display:flex;align-items:flex-start;justify-content:flex-end;">
+        <!-- Simulated header area to show bell positioning -->
+        <div style="position:absolute;top:20px;left:50%;transform:translateX(-50%);background:white;padding:12px 24px;border-radius:8px;border:1px solid var(--border-color);">
+            <i class="fas fa-graduation-cap" style="color:var(--onenote-purple);margin-right:8px;"></i>
+            课程帮手 - 主界面导航栏
+            <i class="fas fa-bell" style="color:var(--error-red);margin-left:16px;font-size:18px;animation:blink 1s infinite;"></i>
+        </div>
+
+        <!-- Bell Popup -->
+        <div class="bell-popup-demo">
+            <div class="bell-popup-header">
+                <span><i class="fas fa-bell"></i> 待办截止提醒</span>
+                <button class="bell-popup-close"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="bell-popup-body">
+                <div class="bell-notification-item">
+                    <div class="bell-notif-title">⏰ 完成机器学习作业第三章习题</div>
+                    <div class="bell-notif-time">截止时间：今天 09:00 · 已逾期 3 小时</div>
+                </div>
+                <div class="bell-notification-item">
+                    <div class="bell-notif-title">⏰ 提交课程项目中期报告</div>
+                    <div class="bell-notif-time">截止时间：今天 23:59 · 即将到期</div>
+                </div>
+                <div class="bell-notification-item">
+                    <div class="bell-notif-title">⏰ 预约导师面谈时间</div>
+                    <div class="bell-notif-time">截止时间：明天 10:00 · 提前提醒</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="interaction-note">
+        <strong>触发机制：</strong>
+        登录成功后调用 startBellCheck() 启动定时器 <span class="link-arrow">→</span> 每60秒执行 checkOverdueTodos() <span class="link-arrow">→</span> 遍历 todos 数组筛选 done=false 且 deadline<=当前时间的项 <span class="link-arrow">→</span> 如有逾期待办则显示铃铛弹窗 + 铃铛图标变红闪烁 · 点击关闭按钮或弹窗外区域 <span class="link-arrow">→</span> 隐藏弹窗
+    </div>
+
+    <div class="field-legend">
+        <div class="legend-title">铃铛弹窗组件结构</div>
+        <div class="legend-items">
+            <div class="legend-item"><strong>bellPopup</strong><span class="legend-desc">容器 - fixed定位右上角，z-index:1000</span></div>
+            <div class="legend-item"><strong>bellPopupHeader</strong><span class="legend-desc">头部 - 紫色背景，标题+关闭按钮</span></div>
+            <div class="legend-item"><strong>bellBody</strong><span class="legend-desc">内容区 - 动态渲染逾期待办列表</span></div>
+            <div class="legend-item"><strong>bell-notification-item</strong><span class="legend-desc">通知项 - 红色左边框，显示标题+逾期时长</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center;padding:40px 20px;color:var(--onenote-text-secondary);border-top:1px solid var(--border-color);margin-top:40px;">
+    <p><strong>课程帮手系统 v2.0 - 可视化原型</strong></p>
+    <p style="font-size:13px;margin-top:8px;">本原型仅用于展示界面结构与组件关系，不含真实后端交互</p>
+    <p style="font-size:12px;margin-top:4px;">设计文档：<code>.superpowers/design.md</code> · 功能规格：<code>.superpowers/spec/functional-spec.md</code></p>
+</div>
+
+<script>
+function showSection(sectionId) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    
+    document.getElementById('section-' + sectionId).classList.add('active');
+    event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>

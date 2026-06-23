@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工业机器人任务流程 - 场景动画</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#1a1a2e;color:#fff}
+.toolbar{position:fixed;top:0;left:0;right:0;height:44px;background:#16213e;display:flex;align-items:center;padding:0 16px;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.toolbar h1{font-size:14px;font-weight:600;color:#FFFFFF;display:flex;align-items:center;gap:8px}
+.toolbar h1 svg{width:18px;height:18px}
+.toolbar .spacer{flex:1}
+.tabs{position:fixed;top:44px;left:0;right:0;height:38px;background:#0f3460;display:flex;align-items:center;padding:0 16px;z-index:99}
+.tab{padding:8px 18px;font-size:12px;color:rgba(255,255,255,0.6);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;margin-right:2px}
+.tab:hover{color:#FA7311}
+.tab.active{color:#FA7311;border-bottom-color:#FA7311;font-weight:600}
+.controls{position:fixed;top:82px;left:0;right:0;height:44px;background:#16213e;display:flex;align-items:center;padding:0 16px;z-index:98;gap:8px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:5px 14px;background:#FA7311;color:#fff;border:none;border-radius:3px;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn:hover{background:#E06610}
+.btn.secondary{background:transparent;color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.15)}
+.btn.secondary:hover{border-color:#FA7311;color:#FA7311}
+.speed-label{font-size:11px;color:rgba(255,255,255,0.4);margin-left:8px}
+.speed-slider{-webkit-appearance:none;width:80px;height:3px;background:rgba(255,255,255,0.15);border-radius:2px;outline:none}
+.speed-slider::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:#FA7311;border-radius:50%;cursor:pointer}
+.step-info{font-size:11px;color:rgba(255,255,255,0.5);margin-left:auto}
+.status-bar{font-size:11px;color:#FA7311;margin-left:12px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.container{margin-top:126px;padding:0;height:calc(100vh - 126px);display:flex;justify-content:center;align-items:flex-start;overflow:auto}
+canvas{display:block}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="16" r="1"/><path d="M5 11V7a7 7 0 0114 0v4"/></svg>
+    任务流程场景动画
+  </h1>
+  <div class="spacer"></div>
+</div>
+<div class="tabs">
+  <div class="tab active" data-index="0">扫胶机任务流程</div>
+  <div class="tab" data-index="1">倒片机任务流程</div>
+  <div class="tab" data-index="2">清洗机任务流程</div>
+  <div class="tab" data-index="3">倒片机-溅射机搬运</div>
+</div>
+<div class="controls">
+  <button class="btn" id="btnPlay" onclick="togglePlay()">
+    <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <svg id="iconPause" viewBox="0 0 24 24" fill="currentColor" width="12" height="12" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    <span id="playLabel">播放</span>
+  </button>
+  <button class="btn secondary" onclick="resetAnim()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+    重置
+  </button>
+  <span class="speed-label">速度</span>
+  <input type="range" class="speed-slider" min="1" max="5" value="2" step="1" id="speedSlider">
+  <span class="step-info" id="stepInfo">步骤 0 / 0</span>
+  <span class="status-bar" id="statusBar"></span>
+</div>
+<div class="container" id="container">
+  <canvas id="scene"></canvas>
+</div>
+
+<script>
+var currentScene = 0;
+var isPlaying = false;
+var animFrame = null;
+
+var canvas = document.getElementById('scene');
+var ctx = canvas.getContext('2d');
+var W = 1100, H = 620;
+canvas.width = W; canvas.height = H;
+canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+
+var scenes = [];
+
+function dist(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+function drawMES(ctx, x, y, w, h, logs, highlight) {
+  drawSystemPanel(ctx, x, y, w, h, 'MES 系统', '#1e2d4a', '#2a3f6a', '#3a5080', logs, highlight);
+}
+
+function drawAGVSystem(ctx, x, y, w, h, logs, highlight) {
+  drawSystemPanel(ctx, x, y, w, h, 'AGV 系统', '#1e3a2a', '#2a5a3a', '#3a6a4a', logs, highlight);
+}
+
+function drawSystemPanel(ctx, x, y, w, h, title, bgColor, headerColor, borderColor, logs, highlight) {
+  ctx.fillStyle = bgColor;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 6);
+  ctx.fill();
+  ctx.strokeStyle = highlight ? '#FA7311' : borderColor;
+  ctx.lineWidth = highlight ? 2 : 1;
+  ctx.stroke();
+  ctx.fillStyle = headerColor;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 24, [6, 6, 0, 0]);
+  ctx.fill();
+  ctx.font = '600 10px sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, x + w / 2, y + 12);
+  var maxLogs = Math.floor((h - 36) / 16);
+  var visibleLogs = logs.slice(-maxLogs);
+  var ly = y + 32;
+  visibleLogs.forEach(function(log, i) {
+    var isLast = i === visibleLogs.length - 1;
+    ctx.font = (isLast ? '600' : '400') + ' 9px sans-serif';
+    ctx.fillStyle = isLast ? '#FA7311' : 'rgba(255,255,255,0.4)';
+    ctx.textAlign = 'left';
+    var txt = log;
+    if (ctx.measureText(txt).width > w - 16) {
+      while (ctx.measureText(txt + '..').width > w - 16 && txt.length > 0) txt = txt.slice(0, -1);
+      txt += '..';
+    }
+    ctx.fillText(txt, x + 8, ly);
+    ly += 16;
+  });
+}
+
+function drawRack(ctx, x, y, w, h, label, fillCount) {
+  ctx.fillStyle = '#3a3a5c';
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#5a5a8c';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  var cols = 3, rows = 4;
+  var cw = w / cols, rh = h / rows;
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) {
+      var sx = x + c * cw + 3, sy = y + r * rh + 3;
+      var sw = cw - 6, sh = rh - 6;
+      var idx = r * cols + c;
+      ctx.fillStyle = idx < fillCount ? '#FA7311' : '#2a2a4a';
+      ctx.fillRect(sx, sy, sw, sh);
+      ctx.strokeStyle = '#4a4a7c';
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(sx, sy, sw, sh);
+    }
+  }
+  ctx.font = '600 11px sans-serif';
+  ctx.fillStyle = '#aaa';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + w / 2, y + h + 14);
+}
+
+function drawMachine(ctx, x, y, w, h, label, status) {
+  var colors = { idle: '#2a4a6a', working: '#2a6a4a', error: '#6a2a2a' };
+  ctx.fillStyle = colors[status] || colors.idle;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 4);
+  ctx.fill();
+  ctx.strokeStyle = status === 'working' ? '#4CAF50' : status === 'error' ? '#f44336' : '#5a7a9c';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if (status === 'working') {
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = '#4CAF50';
+    ctx.beginPath();
+    ctx.roundRect(x - 4, y - 4, w + 8, h + 8, 8);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.font = '600 12px sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + w / 2, y + h / 2 - 7);
+  ctx.font = '10px sans-serif';
+  ctx.fillStyle = status === 'working' ? '#81C784' : status === 'error' ? '#EF9A9A' : '#90CAF9';
+  ctx.fillText(status === 'working' ? '加工中' : status === 'error' ? '异常' : '空闲', x + w / 2, y + h / 2 + 9);
+  ctx.font = '600 11px sans-serif';
+  ctx.fillStyle = '#aaa';
+  ctx.fillText(label, x + w / 2, y + h + 14);
+}
+
+function drawStandby(ctx, x, y) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(250,115,17,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 3]);
+  ctx.strokeRect(x - 22, y - 14, 44, 28);
+  ctx.setLineDash([]);
+  ctx.restore();
+  ctx.font = '600 8px sans-serif';
+  ctx.fillStyle = 'rgba(250,115,17,0.6)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('待命点', x, y);
+}
+
+function drawAGV(ctx, agv) {
+  var x = agv.x, y = agv.y, angle = agv.angle || 0;
+  var labelY = y - 42;
+  if (agv.owLabel) {
+    ctx.font = '600 9px sans-serif';
+    var tw = ctx.measureText(agv.owLabel).width + 12;
+    var bx = x - tw / 2, by = labelY;
+    ctx.fillStyle = 'rgba(250,115,17,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw, 18, 4);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - 4, by + 18);
+    ctx.lineTo(x, by + 24);
+    ctx.lineTo(x + 4, by + 18);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(agv.owLabel, x, by + 9);
+    labelY -= 22;
+  }
+  var cc = agv.cargoCount || 0;
+  var cargoTypes = agv.cargoTypes || [];
+  if (cc > 0) {
+    var stxt = cc + '料';
+    ctx.font = '600 8px sans-serif';
+    var stw = ctx.measureText(stxt).width + 10;
+    ctx.fillStyle = '#4CAF50';
+    ctx.beginPath();
+    ctx.roundRect(x - stw / 2, labelY, stw, 15, 3);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(stxt, x, labelY + 7.5);
+    labelY -= 19;
+  } else {
+    ctx.font = '600 8px sans-serif';
+    var stw2 = ctx.measureText('空载').width + 10;
+    ctx.fillStyle = '#78909C';
+    ctx.beginPath();
+    ctx.roundRect(x - stw2 / 2, labelY, stw2, 15, 3);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('空载', x, labelY + 7.5);
+    labelY -= 19;
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+
+  ctx.fillStyle = '#FA7311';
+  ctx.beginPath();
+  ctx.roundRect(-24, -15, 48, 30, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#C85A0A';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = '#FFE0B2';
+  ctx.beginPath();
+  ctx.roundRect(-18, -11, 14, 22, 2);
+  ctx.fill();
+  ctx.fillStyle = '#333';
+  ctx.beginPath();
+  ctx.roundRect(11, -11, 8, 6, 1);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(11, 5, 8, 6, 1);
+  ctx.fill();
+
+  var clawOpen = agv.clawAction === 'open' || agv.clawAction === 'grabbing';
+  var armLen = 16;
+
+  ctx.fillStyle = '#4a4a4a';
+  ctx.fillRect(23, -8, 4, 16);
+
+  ctx.fillStyle = '#888';
+  ctx.beginPath();
+  ctx.arc(25, 0, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#666';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = '#aaa';
+  ctx.beginPath();
+  ctx.arc(25, 0, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#5a5a5a';
+  ctx.fillRect(25, -3.5, armLen, 7);
+  ctx.strokeStyle = '#484848';
+  ctx.lineWidth = 0.5;
+  ctx.strokeRect(25, -3.5, armLen, 7);
+  ctx.strokeStyle = '#6a6a6a';
+  ctx.lineWidth = 0.5;
+  ctx.beginPath();
+  ctx.moveTo(28, -2);
+  ctx.lineTo(25 + armLen - 3, -2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(28, 2);
+  ctx.lineTo(25 + armLen - 3, 2);
+  ctx.stroke();
+
+  var wx = 25 + armLen;
+  ctx.fillStyle = '#888';
+  ctx.beginPath();
+  ctx.arc(wx, 0, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#666';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  var gbx = wx - 1;
+  ctx.fillStyle = '#4a4a4a';
+  ctx.fillRect(gbx, -6, 4, 12);
+
+  var fSpread = clawOpen ? 8 : 2;
+  var fArmLen = 10;
+  var fW = 3;
+  var tipH = 6;
+
+  ctx.fillStyle = '#6a6a6a';
+  ctx.fillRect(gbx, -fSpread - fW, fArmLen, fW);
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 0.5;
+  ctx.strokeRect(gbx, -fSpread - fW, fArmLen, fW);
+  ctx.fillStyle = '#7a7a7a';
+  ctx.fillRect(gbx + fArmLen - fW, -fSpread - fW, fW, tipH);
+
+  ctx.fillStyle = '#6a6a6a';
+  ctx.fillRect(gbx, fSpread, fArmLen, fW);
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 0.5;
+  ctx.strokeRect(gbx, fSpread, fArmLen, fW);
+  ctx.fillStyle = '#7a7a7a';
+  ctx.fillRect(gbx + fArmLen - fW, fSpread + fW - tipH, fW, tipH);
+
+  if (agv.clawAction === 'grabbing') {
+    ctx.save();
+    ctx.shadowColor = '#00E676';
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = '#00E676';
+    ctx.fillRect(gbx + fArmLen - fW - 1, -2.5, fW + 2, 5);
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  if (cc > 0) {
+    var slotW = 14, slotH = 12, gap = 3;
+    var totalW = cc * slotW + (cc - 1) * gap;
+    var startX = x - totalW / 2;
+    for (var si = 0; si < cc; si++) {
+      var sx = startX + si * (slotW + gap);
+      var isMat = cargoTypes[si] === 'material';
+      var fill = isMat ? '#00E676' : '#78909C';
+      var glow = isMat ? '#00E676' : '#90A4AE';
+      var border = isMat ? '#00C853' : '#607D8B';
+      ctx.save();
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.roundRect(sx, y - slotH / 2, slotW, slotH, 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(sx, y - slotH / 2, slotW, slotH, 2);
+      ctx.stroke();
+    }
+  }
+  ctx.font = '600 10px sans-serif';
+  ctx.fillStyle = '#FA7311';
+  ctx.textAlign = 'center';
+  ctx.fillText('AGV', x, y + 28);
+}
+
+function drawFloor(ctx) {
+  ctx.fillStyle = '#222244';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+  ctx.lineWidth = 0.5;
+  for (var x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (var y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+}
+
+function drawTitle(ctx, text) {
+  ctx.font = '600 13px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(text, 16, 10);
+}
+
+function drawStepPanel(ctx, steps, currentStep) {
+  var px = W - 200, py = 16, pw = 184, ph = Math.min(steps.length * 20 + 28, H - 32);
+  ctx.fillStyle = 'rgba(22,33,62,0.92)';
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, 6);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.font = '600 9px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.textAlign = 'left';
+  ctx.fillText('流程步骤', px + 10, py + 12);
+  var maxV = Math.floor((ph - 36) / 20);
+  var startI = Math.max(0, currentStep - maxV + 3);
+  var sy = py + 28;
+  for (var i = startI; i < Math.min(steps.length, startI + maxV); i++) {
+    var active = i === currentStep, done = i < currentStep;
+    ctx.fillStyle = active ? '#FA7311' : done ? 'rgba(76,175,80,0.7)' : 'rgba(255,255,255,0.15)';
+    ctx.beginPath();
+    ctx.arc(px + 16, sy + 3, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    if (i < steps.length - 1) {
+      ctx.strokeStyle = done ? 'rgba(76,175,80,0.3)' : 'rgba(255,255,255,0.04)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px + 16, sy + 7);
+      ctx.lineTo(px + 16, sy + 20);
+      ctx.stroke();
+    }
+    ctx.font = (active ? '600' : '400') + ' 9px sans-serif';
+    ctx.fillStyle = active ? '#fff' : done ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.2)';
+    ctx.textAlign = 'left';
+    var txt = steps[i].label;
+    if (ctx.measureText(txt).width > pw - 38) {
+      while (ctx.measureText(txt + '..').width > pw - 38 && txt.length > 0) txt = txt.slice(0, -1);
+      txt += '..';
+    }
+    ctx.fillText(txt, px + 28, sy + 6);
+    sy += 20;
+  }
+}
+
+function createScene1() {
+  var mes = { x: 20, y: 40, w: 155, h: 200 };
+  var agvSys = { x: 20, y: 260, w: 155, h: 200 };
+  var rack = { x: 220, y: 260, w: 100, h: 130 };
+  var machine = { x: 500, y: 260, w: 140, h: 100 };
+  var agvHome = { x: 360, y: 500 };
+  var standby = { x: 430, y: 500 };
+  var rackPos = { x: 270, y: 430 };
+  var machinePos = { x: 570, y: 430 };
+  var corridor = 500;
+  var agv = { x: agvHome.x, y: agvHome.y, angle: 0, cargoCount: 0, cargoTypes: [], clawAction: 'closed', owLabel: '' };
+  var mStatus = 'idle';
+  var rackFill = 8;
+  var mesLogs = ['系统就绪'];
+  var agvLogs = ['系统就绪'];
+  function mesLog(msg) { mesLogs.push(msg); }
+  function agvLog(msg) { agvLogs.push(msg); }
+
+  var steps = [
+    { label: 'MES下发上料任务', action: function() { mesLog('下发扫胶机上料任务'); agvLog('收到上料调度指令'); } },
+    { label: '调度AGV前往货架', action: function() { mesLog('调度AGV前往货架'); agvLog('规划路径: 货架'); } },
+    { label: 'AGV前往货架', path: [agvHome, {x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV前往货架'); agvLog('前往货架'); } },
+    { label: '校验货架有料', action: function() { mesLog('校验货架: 有料'); agvLog('校验储位: 有料'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取物料', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['material']; rackFill--; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取料完成'); agvLog('取料完成'); } },
+    { label: 'AGV前往扫胶机', path: [rackPos, {x:270,y:corridor},{x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往扫胶机'); agvLog('前往扫胶机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('扫胶机E84交互'); agvLog('E84通信'); } },
+    { label: '扫胶机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('扫胶机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放物料', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'working'; mesLog('放料完成，开始加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [machinePos, {x:570,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '扫胶机加工物料', action: function() { mesLog('扫胶机加工中'); agvLog('待命中'); } },
+    { label: 'MES下发下料任务', action: function() { mStatus = 'idle'; mesLog('加工完成，下发下料任务'); agvLog('收到下料调度指令'); } },
+    { label: 'AGV前往扫胶机取料', path: [standby, {x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往扫胶机取料'); agvLog('前往扫胶机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('扫胶机E84交互'); agvLog('E84通信'); } },
+    { label: '扫胶机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mesLog('扫胶机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取物料', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['material']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取料完成'); agvLog('取料完成'); } },
+    { label: 'AGV返回货架', path: [machinePos, {x:570,y:corridor},{x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV返回货架'); agvLog('前往货架'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放物料', action: function() { agv.clawAction = 'open'; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; rackFill++; mesLog('放料回货架完成'); agvLog('放料完成'); } },
+    { label: '任务完成', action: function() { mesLog('任务流程完成'); agvLog('AGV任务完成'); } }
+  ];
+
+  return {
+    name: '扫胶机任务流程', steps: steps, agv: agv, _creator: createScene1,
+    render: function(time) {
+      drawFloor(ctx);
+      drawTitle(ctx, '扫胶机任务流程');
+      drawMES(ctx, mes.x, mes.y, mes.w, mes.h, mesLogs, (this._currentStep || 0) < steps.length);
+      drawAGVSystem(ctx, agvSys.x, agvSys.y, agvSys.w, agvSys.h, agvLogs, (this._currentStep || 0) < steps.length);
+      drawRack(ctx, rack.x, rack.y, rack.w, rack.h, '货架', rackFill);
+      drawMachine(ctx, machine.x, machine.y, machine.w, machine.h, '扫胶机', mStatus);
+      drawStandby(ctx, standby.x, standby.y);
+      drawAGV(ctx, agv);
+      drawStepPanel(ctx, steps, this._currentStep || 0);
+    }
+  };
+}
+
+function createScene2() {
+  var mes = { x: 20, y: 40, w: 155, h: 200 };
+  var agvSys = { x: 20, y: 260, w: 155, h: 200 };
+  var rack = { x: 220, y: 260, w: 100, h: 130 };
+  var machine = { x: 500, y: 260, w: 140, h: 100 };
+  var agvHome = { x: 360, y: 510 };
+  var standby = { x: 430, y: 510 };
+  var rackPos = { x: 270, y: 430 };
+  var machinePos = { x: 570, y: 430 };
+  var corridor = 510;
+  var agv = { x: agvHome.x, y: agvHome.y, angle: 0, cargoCount: 0, cargoTypes: [], clawAction: 'closed', owLabel: '' };
+  var mStatus = 'idle';
+  var rackFill = 8;
+  var mesLogs = ['系统就绪'];
+  var agvLogs = ['系统就绪'];
+  function mesLog(msg) { mesLogs.push(msg); }
+  function agvLog(msg) { agvLogs.push(msg); }
+
+  var steps = [
+    { label: 'MES下发上料任务', action: function() { mesLog('下发倒片机上料任务'); agvLog('收到上料调度指令'); } },
+    { label: '调度AGV前往货架', action: function() { mesLog('调度AGV前往货架'); agvLog('规划路径: 货架'); } },
+    { label: 'AGV前往货架', path: [agvHome, {x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV前往货架'); agvLog('前往货架'); } },
+    { label: '校验货架有料', action: function() { mesLog('校验货架: 有料'); agvLog('校验储位: 有料'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取物料', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['material']; rackFill--; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取料完成'); agvLog('取料完成'); } },
+    { label: 'AGV前往倒片机', path: [rackPos, {x:270,y:corridor},{x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往倒片机'); agvLog('前往倒片机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('倒片机E84交互'); agvLog('E84通信'); } },
+    { label: '倒片机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('倒片机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放物料', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'working'; mesLog('放料完成，开始加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [machinePos, {x:570,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '等待加工完成', action: function() { mesLog('倒片机加工中'); agvLog('待命中'); } },
+    { label: 'AGV前往倒片机取空盒', path: [standby, {x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往倒片机取空盒'); agvLog('前往倒片机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('倒片机E84交互'); agvLog('E84通信'); } },
+    { label: '倒片机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mStatus = 'idle'; mesLog('倒片机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取空盒', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['empty']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取下空盒'); agvLog('取料完成'); } },
+    { label: 'AGV送空盒回货架', path: [machinePos, {x:570,y:corridor},{x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV返回货架'); agvLog('前往货架'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放空盒', action: function() { agv.clawAction = 'open'; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; rackFill++; mesLog('空盒放回货架'); agvLog('放料完成'); } },
+    { label: 'MES下发下料任务', action: function() { mesLog('下发倒片机下料任务'); agvLog('收到下料调度指令'); } },
+    { label: 'AGV前往货架取空盒', path: [rackPos, {x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV前往货架取空盒'); agvLog('前往货架'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取空盒', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['empty']; rackFill--; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取空盒完成'); agvLog('取料完成'); } },
+    { label: 'AGV前往倒片机', path: [rackPos, {x:270,y:corridor},{x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往倒片机'); agvLog('前往倒片机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('倒片机E84交互'); agvLog('E84通信'); } },
+    { label: '倒片机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('倒片机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放空盒', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'working'; mesLog('放空盒，开始加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [machinePos, {x:570,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '等待加工完成', action: function() { mesLog('倒片机加工中'); agvLog('待命中'); } },
+    { label: 'AGV前往倒片机取料', path: [standby, {x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往倒片机取料'); agvLog('前往倒片机'); } },
+    { label: '倒片机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mStatus = 'idle'; mesLog('倒片机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取盒子', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['material']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取下盒子'); agvLog('取料完成'); } },
+    { label: 'AGV送回货架', path: [machinePos, {x:570,y:corridor},{x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV返回货架'); agvLog('前往货架'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放盒子', action: function() { agv.clawAction = 'open'; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; rackFill++; mesLog('放料回货架完成'); agvLog('放料完成'); } },
+    { label: '任务完成', action: function() { mesLog('任务流程完成'); agvLog('AGV任务完成'); } }
+  ];
+
+  return {
+    name: '倒片机任务流程', steps: steps, agv: agv, _creator: createScene2,
+    render: function(time) {
+      drawFloor(ctx);
+      drawTitle(ctx, '倒片机任务流程');
+      drawMES(ctx, mes.x, mes.y, mes.w, mes.h, mesLogs, (this._currentStep || 0) < steps.length);
+      drawAGVSystem(ctx, agvSys.x, agvSys.y, agvSys.w, agvSys.h, agvLogs, (this._currentStep || 0) < steps.length);
+      drawRack(ctx, rack.x, rack.y, rack.w, rack.h, '货架', rackFill);
+      drawMachine(ctx, machine.x, machine.y, machine.w, machine.h, '倒片机', mStatus);
+      drawStandby(ctx, standby.x, standby.y);
+      drawAGV(ctx, agv);
+      drawStepPanel(ctx, steps, this._currentStep || 0);
+    }
+  };
+}
+
+function createScene3() {
+  var mes = { x: 20, y: 40, w: 155, h: 200 };
+  var agvSys = { x: 20, y: 260, w: 155, h: 200 };
+  var rack = { x: 220, y: 260, w: 100, h: 130 };
+  var machine = { x: 500, y: 260, w: 140, h: 100 };
+  var agvHome = { x: 360, y: 510 };
+  var standby = { x: 430, y: 510 };
+  var rackPos = { x: 270, y: 430 };
+  var machinePos = { x: 570, y: 430 };
+  var corridor = 510;
+  var agv = { x: agvHome.x, y: agvHome.y, angle: 0, cargoCount: 0, cargoTypes: [], clawAction: 'closed', owLabel: '' };
+  var mStatus = 'idle';
+  var rackFill = 10;
+  var mesLogs = ['系统就绪'];
+  var agvLogs = ['系统就绪'];
+  function mesLog(msg) { mesLogs.push(msg); }
+  function agvLog(msg) { agvLogs.push(msg); }
+
+  var steps = [
+    { label: 'MES下发上料任务', action: function() { mesLog('下发清洗机上料任务'); agvLog('收到上料调度指令'); } },
+    { label: '调度AGV前往货架', action: function() { mesLog('调度AGV前往货架'); agvLog('规划路径: 货架'); } },
+    { label: 'AGV前往货架', path: [agvHome, {x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV前往货架'); agvLog('前往货架'); } },
+    { label: '校验货架有料', action: function() { mesLog('校验货架: 有料'); agvLog('校验储位: 有料'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第1个料', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['material']; rackFill--; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取料完成(1/2)'); agvLog('取料完成'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第2个料', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 2; agv.cargoTypes = ['material','material']; rackFill--; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取料完成(2/2)'); agvLog('取料完成'); } },
+    { label: 'AGV前往清洗机', path: [rackPos, {x:270,y:corridor},{x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往清洗机'); agvLog('前往清洗机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('清洗机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 1; agv.cargoTypes = ['material']; } },
+    { label: '释放第1个料', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'working'; mesLog('放料(1/2)，开始加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [machinePos, {x:570,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '清洗机加工第1个料', action: function() { mesLog('清洗机加工中(1)'); agvLog('待命中'); } },
+    { label: 'AGV前往清洗机取空盒', path: [standby, {x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往清洗机'); agvLog('前往清洗机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mesLog('清洗机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第1个空盒', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 2; agv.cargoTypes = ['material','empty']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'idle'; mesLog('取下空盒(1)'); agvLog('取料完成'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('清洗机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 1; agv.cargoTypes = ['empty']; } },
+    { label: '释放第2个料', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'working'; mesLog('放料(2/2)，开始加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [machinePos, {x:570,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '清洗机加工第2个料', action: function() { mesLog('清洗机加工中(2)'); agvLog('待命中'); } },
+    { label: 'AGV前往清洗机取空盒', path: [standby, {x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往清洗机'); agvLog('前往清洗机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mesLog('清洗机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第2个空盒', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 2; agv.cargoTypes = ['empty','empty']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'idle'; mesLog('取下空盒(2)'); agvLog('取料完成'); } },
+    { label: 'AGV送空盒回货架', path: [machinePos, {x:570,y:corridor},{x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV返回货架'); agvLog('前往货架'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 1; agv.cargoTypes = ['empty']; } },
+    { label: '释放第1个空盒', action: function() { agv.clawAction = 'open'; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; rackFill++; mesLog('空盒放回(1/2)'); agvLog('放料完成'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放第2个空盒', action: function() { agv.clawAction = 'open'; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; rackFill++; mesLog('空盒放回(2/2)'); agvLog('放料完成'); } },
+
+    { label: 'MES下发下料任务', action: function() { mesLog('下发清洗机下料任务'); agvLog('收到下料调度指令'); } },
+    { label: 'AGV前往货架取空盒', path: [rackPos, {x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV前往货架取空盒'); agvLog('前往货架'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第1个空盒', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['empty']; rackFill--; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取空盒完成(1/2)'); agvLog('取料完成'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第2个空盒', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 2; agv.cargoTypes = ['empty','empty']; rackFill--; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取空盒完成(2/2)'); agvLog('取料完成'); } },
+    { label: 'AGV前往清洗机', path: [rackPos, {x:270,y:corridor},{x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往清洗机'); agvLog('前往清洗机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('清洗机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 1; agv.cargoTypes = ['empty']; } },
+    { label: '释放第1个空盒', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'working'; mesLog('放空盒(1/2)，开始加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [machinePos, {x:570,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '清洗机加工', action: function() { mesLog('清洗机加工中(1)'); agvLog('待命中'); } },
+    { label: 'AGV前往清洗机取料', path: [standby, {x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往清洗机'); agvLog('前往清洗机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mesLog('清洗机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第1个盒子', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 2; agv.cargoTypes = ['empty','material']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'idle'; mesLog('取下盒子(1)'); agvLog('取料完成'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('清洗机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 1; agv.cargoTypes = ['material']; } },
+    { label: '释放第2个空盒', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'working'; mesLog('放空盒(2/2)，开始加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [machinePos, {x:570,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '清洗机加工', action: function() { mesLog('清洗机加工中(2)'); agvLog('待命中'); } },
+    { label: 'AGV前往清洗机取料', path: [standby, {x:570,y:corridor},{x:570,y:machinePos.y}], move: 'agv', action: function() { mesLog('AGV前往清洗机'); agvLog('前往清洗机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('清洗机E84交互'); agvLog('E84通信'); } },
+    { label: '清洗机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mesLog('清洗机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取第2个盒子', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 2; agv.cargoTypes = ['material','material']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mStatus = 'idle'; mesLog('取下盒子(2)'); agvLog('取料完成'); } },
+    { label: 'AGV送回货架', path: [machinePos, {x:570,y:corridor},{x:270,y:corridor},{x:270,y:rackPos.y}], move: 'agv', action: function() { mesLog('AGV返回货架'); agvLog('前往货架'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 1; agv.cargoTypes = ['material']; } },
+    { label: '释放第1个盒子', action: function() { agv.clawAction = 'open'; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; rackFill++; mesLog('放料回货架(1/2)'); agvLog('放料完成'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放第2个盒子', action: function() { agv.clawAction = 'open'; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; rackFill++; mesLog('放料回货架(2/2)'); agvLog('放料完成'); } },
+    { label: '任务完成', action: function() { mesLog('任务流程完成'); agvLog('AGV任务完成'); } }
+  ];
+
+  return {
+    name: '清洗机任务流程', steps: steps, agv: agv, _creator: createScene3,
+    render: function(time) {
+      drawFloor(ctx);
+      drawTitle(ctx, '清洗机任务流程');
+      drawMES(ctx, mes.x, mes.y, mes.w, mes.h, mesLogs, (this._currentStep || 0) < steps.length);
+      drawAGVSystem(ctx, agvSys.x, agvSys.y, agvSys.w, agvSys.h, agvLogs, (this._currentStep || 0) < steps.length);
+      drawRack(ctx, rack.x, rack.y, rack.w, rack.h, '货架', rackFill);
+      drawMachine(ctx, machine.x, machine.y, machine.w, machine.h, '清洗机', mStatus);
+      drawStandby(ctx, standby.x, standby.y);
+      drawAGV(ctx, agv);
+      drawStepPanel(ctx, steps, this._currentStep || 0);
+    }
+  };
+}
+
+function createScene4() {
+  var mes = { x: 20, y: 40, w: 155, h: 170 };
+  var agvSys = { x: 20, y: 230, w: 155, h: 170 };
+  var machine1 = { x: 300, y: 260, w: 130, h: 100 };
+  var machine2 = { x: 560, y: 260, w: 130, h: 100 };
+  var agvHome = { x: 200, y: 500 };
+  var standby = { x: 430, y: 500 };
+  var m1Pos = { x: 365, y: 400 };
+  var m2Pos = { x: 625, y: 400 };
+  var corridor = 500;
+  var agv = { x: agvHome.x, y: agvHome.y, angle: 0, cargoCount: 0, cargoTypes: [], clawAction: 'closed', owLabel: '' };
+  var m1Status = 'idle', m2Status = 'idle';
+  var mesLogs = ['系统就绪'];
+  var agvLogs = ['系统就绪'];
+  function mesLog(msg) { mesLogs.push(msg); }
+  function agvLog(msg) { agvLogs.push(msg); }
+
+  var steps = [
+    { label: 'MES下发下料任务', action: function() { mesLog('下发倒片机下料任务'); agvLog('收到下料调度指令'); } },
+    { label: 'AGV前往倒片机', path: [agvHome, {x:365,y:corridor},{x:365,y:m1Pos.y}], move: 'agv', action: function() { mesLog('AGV前往倒片机'); agvLog('前往倒片机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('倒片机E84交互'); agvLog('E84通信'); } },
+    { label: '倒片机允许取料', action: function() { agv.owLabel = 'E84: 允许取料'; mesLog('倒片机允许取料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; } },
+    { label: '抓取物料', action: function() { agv.clawAction = 'grabbing'; agv.cargoCount = 1; agv.cargoTypes = ['material']; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; mesLog('取料完成'); agvLog('取料完成'); } },
+    { label: 'AGV前往溅射机', path: [m1Pos, {x:365,y:corridor},{x:625,y:corridor},{x:625,y:m2Pos.y}], move: 'agv', action: function() { mesLog('AGV前往溅射机'); agvLog('前往溅射机'); } },
+    { label: 'OW发起E84请求', action: function() { agv.owLabel = 'OW: E84请求'; mesLog('溅射机E84交互'); agvLog('E84通信'); } },
+    { label: '溅射机允许放料', action: function() { agv.owLabel = 'E84: 允许放料'; mesLog('溅射机允许放料'); agvLog('E84响应: 允许'); } },
+    { label: '张开机械爪', action: function() { agv.clawAction = 'open'; agv.cargoCount = 0; agv.cargoTypes = []; } },
+    { label: '释放物料', action: function() { agv.clawAction = 'open'; agv.owLabel = ''; } },
+    { label: '收起机械爪', action: function() { agv.clawAction = 'closed'; m2Status = 'working'; mesLog('放料完成，溅射机加工'); agvLog('放料完成'); } },
+    { label: 'AGV前往待命点', path: [m2Pos, {x:625,y:corridor},{x:standby.x,y:corridor}], move: 'agv', action: function() { mesLog('AGV前往待命点'); agvLog('前往待命点'); } },
+    { label: '任务完成', action: function() { mesLog('任务流程完成'); agvLog('AGV任务完成'); } }
+  ];
+
+  return {
+    name: '倒片机-溅射机搬运', steps: steps, agv: agv, _creator: createScene4,
+    render: function(time) {
+      drawFloor(ctx);
+      drawTitle(ctx, '倒片机→溅射机 物料搬运');
+      drawMES(ctx, mes.x, mes.y, mes.w, mes.h, mesLogs, (this._currentStep || 0) < steps.length);
+      drawAGVSystem(ctx, agvSys.x, agvSys.y, agvSys.w, agvSys.h, agvLogs, (this._currentStep || 0) < steps.length);
+      drawMachine(ctx, machine1.x, machine1.y, machine1.w, machine1.h, '倒片机', m1Status);
+      drawMachine(ctx, machine2.x, machine2.y, machine2.w, machine2.h, '溅射机', m2Status);
+      drawStandby(ctx, standby.x, standby.y);
+      drawAGV(ctx, agv);
+      drawStepPanel(ctx, steps, this._currentStep || 0);
+    }
+  };
+}
+
+scenes = [createScene1(), createScene2(), createScene3(), createScene4()];
+
+var animState = { step: 0, phase: 'idle', moveProgress: 0, movePath: null, moveStartPos: null };
+
+function resetAnim() {
+  stopPlay();
+  scenes[currentScene] = scenes[currentScene]._creator();
+  animState = { step: 0, phase: 'idle', moveProgress: 0, movePath: null, moveStartPos: null };
+  scenes[currentScene]._currentStep = 0;
+  document.getElementById('statusBar').textContent = '';
+  updateStepInfo();
+  renderFrame(0);
+}
+
+function togglePlay() {
+  if (isPlaying) stopPlay();
+  else startPlay();
+}
+
+function startPlay() {
+  var s = scenes[currentScene];
+  if (animState.step >= s.steps.length) resetAnim();
+  isPlaying = true;
+  document.getElementById('iconPlay').style.display = 'none';
+  document.getElementById('iconPause').style.display = '';
+  document.getElementById('playLabel').textContent = '暂停';
+  advanceStep();
+}
+
+function stopPlay() {
+  isPlaying = false;
+  if (animFrame) cancelAnimationFrame(animFrame);
+  animFrame = null;
+  document.getElementById('iconPlay').style.display = '';
+  document.getElementById('iconPause').style.display = 'none';
+  document.getElementById('playLabel').textContent = '播放';
+}
+
+function advanceStep() {
+  if (!isPlaying) return;
+  var s = scenes[currentScene];
+  if (animState.step >= s.steps.length) { stopPlay(); return; }
+  var step = s.steps[animState.step];
+  s._currentStep = animState.step;
+  document.getElementById('statusBar').textContent = step.label;
+  if (step.action) step.action();
+  if (step.path && step.move === 'agv') {
+    animState.phase = 'moving';
+    animState.moveProgress = 0;
+    animState.movePath = step.path;
+    animState.moveStartPos = { x: s.agv.x, y: s.agv.y };
+    animateMove();
+  } else {
+    animState.step++;
+    updateStepInfo();
+    renderFrame(performance.now());
+    var spd = parseInt(document.getElementById('speedSlider').value);
+    var isClawStep = step.label.indexOf('机械爪') >= 0;
+    var delay;
+    if (isClawStep) {
+      delay = [1200, 800, 500, 300, 150][spd - 1] || 500;
+    } else {
+      delay = [3000, 2200, 1500, 900, 500][spd - 1] || 1500;
+    }
+    setTimeout(advanceStep, delay);
+  }
+}
+
+function animateMove() {
+  if (!isPlaying) return;
+  var spd = parseInt(document.getElementById('speedSlider').value);
+  var speedFactor = [0.2, 0.35, 0.6, 1.2, 2.2][spd - 1] || 0.6;
+  animState.moveProgress += 0.008 * speedFactor;
+  if (animState.moveProgress >= 1) animState.moveProgress = 1;
+
+  var s = scenes[currentScene];
+  var path = animState.movePath;
+  var startPos = animState.moveStartPos;
+  var allPts = [startPos].concat(path.slice(1));
+  var totalLen = 0, segLens = [];
+  for (var i = 0; i < allPts.length - 1; i++) {
+    var d = dist(allPts[i], allPts[i + 1]);
+    segLens.push(d);
+    totalLen += d;
+  }
+  var targetLen = totalLen * easeInOut(animState.moveProgress);
+  var drawn = 0;
+  var cx = allPts[0].x, cy = allPts[0].y;
+  for (var i = 0; i < segLens.length; i++) {
+    if (drawn + segLens[i] <= targetLen) {
+      cx = allPts[i + 1].x; cy = allPts[i + 1].y; drawn += segLens[i];
+    } else {
+      var r = (targetLen - drawn) / segLens[i];
+      cx = lerp(allPts[i].x, allPts[i + 1].x, r);
+      cy = lerp(allPts[i].y, allPts[i + 1].y, r);
+      break;
+    }
+  }
+  var dx = cx - s.agv.x, dy = cy - s.agv.y;
+  if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) s.agv.angle = Math.atan2(dy, dx);
+  s.agv.x = cx; s.agv.y = cy;
+  renderFrame(performance.now());
+
+  if (animState.moveProgress < 1) {
+    animFrame = requestAnimationFrame(animateMove);
+  } else {
+    animState.phase = 'idle';
+    animState.step++;
+    updateStepInfo();
+    var delay = [1500, 1000, 600, 300, 150][spd - 1] || 600;
+    setTimeout(advanceStep, delay);
+  }
+}
+
+function renderFrame(time) {
+  ctx.clearRect(0, 0, W, H);
+  scenes[currentScene].render(time);
+}
+
+function updateStepInfo() {
+  var s = scenes[currentScene];
+  document.getElementById('stepInfo').textContent = '步骤 ' + animState.step + ' / ' + s.steps.length;
+}
+
+function init() {
+  renderFrame(0);
+  document.querySelectorAll('.tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      stopPlay();
+      currentScene = parseInt(this.getAttribute('data-index'));
+      document.querySelectorAll('.tab').forEach(function(t, j) { t.classList.toggle('active', j === currentScene); });
+      scenes[currentScene] = scenes[currentScene]._creator();
+      animState = { step: 0, phase: 'idle', moveProgress: 0, movePath: null, moveStartPos: null };
+      scenes[currentScene]._currentStep = 0;
+      document.getElementById('statusBar').textContent = '';
+      updateStepInfo();
+      renderFrame(0);
+    });
+  });
+}
+
+init();
+</script>
+</body>
+</html>
